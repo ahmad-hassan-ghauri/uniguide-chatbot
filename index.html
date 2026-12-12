@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UniGuide, created by Ahmad Hassan Ghauri, gives degree and semester based guidance to university students.">
+  <meta name="author" content="Ahmad Hassan Ghauri">
+  <title>UniGuide - Smart University Student Assistant</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #4f46e5;
+      --brand-dark: #3730a3;
+      --brand-soft: #eef2ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --card: #ffffff;
+      --shadow: 0 18px 45px rgba(15, 23, 42, .09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, Arial, Helvetica, sans-serif; }
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      padding: 24px;
+      background:
+        radial-gradient(circle at top left, rgba(99,102,241,.18), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(14,165,233,.16), transparent 30rem),
+        linear-gradient(135deg, #eef2ff, #f8fafc 55%, #ecfeff);
+    }
+    .app { max-width: 1180px; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .logo {
+      width: 60px; height: 60px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 19px; color: #fff; font-size: 31px;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      box-shadow: 0 14px 30px rgba(79,70,229,.30);
+    }
+    .topbar h1 { font-size: 34px; letter-spacing: -.7px; }
+    .topbar p { color: var(--muted); margin-top: 4px; }
+    .hero-badge {
+      padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,.78);
+      border: 1px solid #dbeafe; color: #075985; font-weight: 700; font-size: 14px;
+      box-shadow: 0 8px 24px rgba(15,23,42,.06); white-space: nowrap;
+    }
+    .layout { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 23px; box-shadow: var(--shadow); }
+    .setup { padding: 24px; position: sticky; top: 20px; }
+    .setup h2 { font-size: 22px; margin-bottom: 8px; }
+    .setup > p { color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
+    label { display: block; font-weight: 750; margin: 16px 0 8px; }
+    select, input[type="text"] {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 13px; padding: 13px 14px;
+      font-size: 15px; background: #fff; color: var(--ink); outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99,102,241,.14); }
+    .hidden { display: none !important; }
+    .start-btn, .send-btn {
+      border: 0; color: #fff; font-weight: 750; cursor: pointer; transition: .2s ease;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+    }
+    .start-btn { width: 100%; margin-top: 23px; padding: 14px; border-radius: 14px; font-size: 16px; }
+    .start-btn:hover, .send-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+    .profile { margin-top: 18px; padding: 15px; border-radius: 15px; background: var(--brand-soft); color: var(--brand-dark); line-height: 1.55; font-size: 14px; }
+    .profile strong { display: block; font-size: 15px; margin-bottom: 3px; }
+    .mini-features { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 18px; }
+    .mini-features span { padding: 10px; border: 1px solid var(--line); border-radius: 12px; color: #475569; font-size: 13px; font-weight: 650; background: #f8fafc; }
+    .chat-card { overflow: hidden; min-height: 690px; display: flex; flex-direction: column; }
+    .chat-header { padding: 20px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    .chat-header h2 { font-size: 21px; }
+    .chat-header p { color: var(--muted); margin-top: 4px; font-size: 14px; line-height: 1.45; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .status { color: var(--green); background: var(--green-soft); padding: 7px 11px; border-radius: 999px; font-size: 13px; font-weight: 750; white-space: nowrap; }
+    .icon-btn { border: 1px solid var(--line); background: #fff; color: #475569; border-radius: 999px; padding: 7px 11px; cursor: pointer; font-weight: 700; }
+    .icon-btn:hover { background: #f8fafc; }
+    .messages { flex: 1; padding: 24px; overflow-y: auto; background: linear-gradient(180deg,#f8fafc,#fff); display: flex; flex-direction: column; gap: 14px; max-height: 535px; }
+    .message { max-width: 80%; padding: 14px 16px; border-radius: 18px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; animation: rise .22s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.04); }
+    .user { align-self: flex-end; background: linear-gradient(135deg,#4f46e5,#0284c7); color: #fff; border-bottom-right-radius: 6px; }
+    .typing { color: var(--muted); font-style: italic; }
+    .quick-actions { padding: 14px 20px 0; display: flex; flex-wrap: wrap; gap: 9px; background: #fff; }
+    .chip { border: 1px solid #c7d2fe; background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 9px 13px; cursor: pointer; font-weight: 700; }
+    .chip:hover:not(:disabled) { background: #e0e7ff; }
+    .chip:disabled { opacity: .45; cursor: not-allowed; }
+    .chat-form { padding: 16px 20px 12px; display: flex; gap: 10px; background: #fff; }
+    .chat-form input { flex: 1; }
+    .send-btn { padding: 0 23px; border-radius: 13px; font-size: 15px; }
+    .send-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .note { padding: 0 20px 18px; color: #94a3b8; font-size: 13px; line-height: 1.5; background: #fff; }
+    footer { text-align: center; color: #94a3b8; font-size: 13px; padding: 20px 8px 2px; }
+    @media (max-width: 860px) {
+      body { padding: 14px; }
+      .layout { grid-template-columns: 1fr; }
+      .setup { position: static; }
+      .topbar { align-items: flex-start; }
+      .hero-badge { display: none; }
+      .topbar h1 { font-size: 28px; }
+      .message { max-width: 92%; }
+      .chat-card { min-height: 610px; }
+      .chat-header { align-items: flex-start; flex-direction: column; }
+      .header-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🎓</div>
+        <div>
+          <h1>UniGuide</h1>
+          <p>Smart degree-based guidance for university students</p>
+          <p style="color:#4f46e5;font-weight:750">Created by Ahmad Hassan Ghauri</p>
+        </div>
+      </div>
+      <div class="hero-badge">✨ Created by Ahmad Hassan Ghauri</div>
+    </header>
+
+    <section class="layout">
+      <aside class="card setup">
+        <h2>Student Profile</h2>
+        <p>Select your degree and semester. UniGuide will adjust subjects, study plans, projects and career guidance according to your studies.</p>
+
+        <label for="studentName">Your Name <span style="color:#94a3b8;font-weight:500">(optional)</span></label>
+        <input id="studentName" type="text" placeholder="Example: Ahmad" autocomplete="name">
+
+        <label for="degree">Your Degree</label>
+        <select id="degree">
+          <option value="">Select your degree</option>
+          <option>BS Computer Science</option>
+          <option>BS Software Engineering</option>
+          <option>BS Information Technology</option>
+          <option>BS Data Science</option>
+          <option>BS Artificial Intelligence</option>
+          <option>BBA</option>
+          <option>BS Accounting and Finance</option>
+          <option>BS English</option>
+          <option>BS Mathematics</option>
+          <option>BS Physics</option>
+          <option>BS Chemistry</option>
+          <option>BS Biology</option>
+          <option>BS Psychology</option>
+          <option>B.Ed Education</option>
+          <option>LLB Law</option>
+          <option>Pharm-D Pharmacy</option>
+          <option>MBBS</option>
+          <option>BDS</option>
+          <option>BS Electrical Engineering</option>
+          <option>BS Mechanical Engineering</option>
+          <option>BS Civil Engineering</option>
+          <option value="Other">Other Degree</option>
+        </select>
+
+        <div id="otherDegreeWrap" class="hidden">
+          <label for="otherDegree">Write Your Degree</label>
+          <input id="otherDegree" type="text" placeholder="Example: BS Media Studies">
+        </div>
+
+        <label for="semester">Your Semester</label>
+        <select id="semester">
+          <option value="">Select your semester</option>
+          <option>Semester 1</option><option>Semester 2</option><option>Semester 3</option>
+          <option>Semester 4</option><option>Semester 5</option><option>Semester 6</option>
+          <option>Semester 7</option><option>Semester 8</option><option>Semester 9</option>
+          <option>Semester 10</option>
+        </select>
+
+        <button id="startBtn" class="start-btn" type="button">Start Chat</button>
+        <div id="profileBox" class="profile hidden"></div>
+
+        <div class="mini-features" aria-label="UniGuide features">
+          <span>📚 Subjects</span><span>🗓️ Study Plan</span>
+          <span>📝 Assignments</span><span>🚀 Career</span>
+        </div>
+      </aside>
+
+      <section class="card chat-card">
+        <div class="chat-header">
+          <div>
+            <h2>Chat with UniGuide</h2>
+            <p id="chatSubtitle">Select your degree and semester to begin.</p>
+          </div>
+          <div class="header-actions">
+            <span class="status">● Ready</span>
+            <button id="downloadBtn" class="icon-btn" type="button">Download Chat</button>
+            <button id="clearBtn" class="icon-btn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="message bot">Assalam-o-Alaikum! I am UniGuide, your smart university assistant.
+
+I was created by Ahmad Hassan Ghauri to help university students according to their degree and semester.
+
+Please select your degree and semester from the Student Profile section, then click Start Chat.</div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="chip" type="button" disabled data-prompt="What subjects should I focus on this semester?">📚 My Subjects</button>
+          <button class="chip" type="button" disabled data-prompt="Make a weekly study plan for me.">🗓️ Study Plan</button>
+          <button class="chip" type="button" disabled data-prompt="How can I prepare for my exams?">🎯 Exam Preparation</button>
+          <button class="chip" type="button" disabled data-prompt="Help me plan my assignment.">📝 Assignment Help</button>
+          <button class="chip" type="button" disabled data-prompt="Give me project ideas for my degree and semester.">💡 Project Ideas</button>
+          <button class="chip" type="button" disabled data-prompt="Give me a career roadmap for my degree.">🚀 Career Roadmap</button>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+          <input id="messageInput" type="text" placeholder="Select your profile first..." autocomplete="off" disabled>
+          <button id="sendBtn" class="send-btn" type="submit" disabled>Send</button>
+        </form>
+
+        <p class="note">UniGuide gives general academic guidance. Subject names and semester plans can vary by university, so always confirm your official course outline.</p>
+      </section>
+    </section>
+    <footer>UniGuide • Created by <strong>Ahmad Hassan Ghauri</strong> • Made to help university students study with direction</footer>
+  </main>
+
+  <script>
+    const degreeSelect = document.getElementById("degree");
+    const otherDegreeWrap = document.getElementById("otherDegreeWrap");
+    const otherDegreeInput = document.getElementById("otherDegree");
+    const semesterSelect = document.getElementById("semester");
+    const studentNameInput = document.getElementById("studentName");
+    const startBtn = document.getElementById("startBtn");
+    const profileBox = document.getElementById("profileBox");
+    const chatSubtitle = document.getElementById("chatSubtitle");
+    const messages = document.getElementById("messages");
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chips = document.querySelectorAll(".chip");
+    const clearBtn = document.getElementById("clearBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    let studentName = "";
+    let studentDegree = "";
+    let studentSemester = "";
+    let semesterNumber = 1;
+    let chatHistory = [];
+
+    const profiles = {
+      "BS Artificial Intelligence": {
+        focus: "programming, mathematics, data, machine learning and intelligent systems",
+        foundation: ["Introduction to Computing / ICT", "Programming Fundamentals", "Calculus", "English / Communication Skills", "Islamic Studies or Pakistan Studies"],
+        core: ["Object Oriented Programming", "Data Structures and Algorithms", "Linear Algebra", "Probability and Statistics", "Database Systems"],
+        advanced: ["Machine Learning", "Artificial Neural Networks", "Natural Language Processing", "Computer Vision", "Data Mining"],
+        professional: ["Deep Learning", "Reinforcement Learning", "AI Ethics", "Final Year Project", "Internship / Industry Project"],
+        skills: ["Python", "NumPy and Pandas", "Scikit-learn", "Git and GitHub", "SQL", "Model evaluation"],
+        careers: ["AI Engineer", "Machine Learning Engineer", "Data Scientist", "NLP Engineer", "Computer Vision Engineer"],
+        projects: ["Student performance predictor", "Urdu/English sentiment analyzer", "Attendance system using face recognition", "Degree-based student chatbot", "Crop disease detection app"]
+      },
+      "BS Computer Science": {
+        focus: "programming, algorithms, systems, databases and software development",
+        foundation: ["Programming Fundamentals", "Introduction to Computing", "Calculus", "English", "Discrete Structures"],
+        core: ["Object Oriented Programming", "Data Structures and Algorithms", "Database Systems", "Operating Systems", "Computer Networks"],
+        advanced: ["Design and Analysis of Algorithms", "Compiler Construction", "Artificial Intelligence", "Web Technologies", "Information Security"],
+        professional: ["Final Year Project", "Cloud Computing", "Mobile Application Development", "Software Project Management", "Internship"],
+        skills: ["One strong programming language", "Data structures", "SQL", "Git and GitHub", "Problem solving"],
+        careers: ["Software Developer", "Backend Developer", "Full-Stack Developer", "Systems Analyst", "DevOps Engineer"],
+        projects: ["Library management system", "Online quiz platform", "Expense tracker", "University timetable generator", "Smart attendance system"]
+      },
+      "BS Software Engineering": {
+        focus: "software design, development process, testing, quality and project management",
+        foundation: ["Programming Fundamentals", "Introduction to Software Engineering", "Calculus", "English", "Discrete Structures"],
+        core: ["Object Oriented Programming", "Software Requirements Engineering", "Software Design and Architecture", "Database Systems", "Data Structures"],
+        advanced: ["Software Testing", "Software Quality Assurance", "Web Engineering", "Mobile Application Development", "Human Computer Interaction"],
+        professional: ["Software Project Management", "Final Year Project", "DevOps", "Software Maintenance", "Internship"],
+        skills: ["Requirements writing", "UML diagrams", "Testing", "Git and GitHub", "Agile teamwork"],
+        careers: ["Software Engineer", "QA Engineer", "Product Analyst", "Scrum Master", "Mobile App Developer"],
+        projects: ["Hostel management app", "Bug tracking system", "Online appointment system", "Requirements document for a university portal", "Automated testing project"]
+      },
+      "BS Information Technology": {
+        focus: "networks, systems administration, cybersecurity, cloud and IT support",
+        foundation: ["Introduction to IT", "Programming Fundamentals", "Mathematics", "English", "Computer Applications"],
+        core: ["Computer Networks", "Operating Systems", "Database Systems", "Web Technologies", "Information Security"],
+        advanced: ["Network Administration", "Cloud Computing", "Cybersecurity", "System Administration", "IT Project Management"],
+        professional: ["Final Year Project", "Network Security", "Virtualization", "IT Audit", "Internship"],
+        skills: ["Networking basics", "Linux", "Troubleshooting", "Cloud fundamentals", "Cybersecurity awareness"],
+        careers: ["IT Support Specialist", "Network Administrator", "System Administrator", "Cybersecurity Analyst", "Cloud Support Engineer"],
+        projects: ["Campus network design", "Help-desk ticketing system", "Secure file-sharing setup", "Network monitoring dashboard", "IT asset inventory system"]
+      },
+      "BS Data Science": {
+        focus: "statistics, programming, data analysis, visualization and machine learning",
+        foundation: ["Programming Fundamentals", "Calculus", "Statistics", "Introduction to Data Science", "English"],
+        core: ["Data Structures", "Linear Algebra", "Probability", "Database Systems", "Data Visualization"],
+        advanced: ["Machine Learning", "Big Data Analytics", "Data Mining", "Business Intelligence", "Deep Learning"],
+        professional: ["Final Year Project", "MLOps", "Data Engineering", "Research Project", "Internship"],
+        skills: ["Python", "SQL", "Excel", "Power BI or Tableau", "Statistics", "Data storytelling"],
+        careers: ["Data Analyst", "Data Scientist", "Business Intelligence Analyst", "Machine Learning Engineer", "Data Engineer"],
+        projects: ["University result analysis dashboard", "Sales forecasting model", "Social media trend analysis", "Student dropout prediction", "Public health data dashboard"]
+      },
+      "BBA": {
+        focus: "management, marketing, finance, entrepreneurship and business communication",
+        foundation: ["Principles of Management", "Principles of Marketing", "Business Mathematics", "English", "Introduction to Business"],
+        core: ["Financial Accounting", "Microeconomics", "Organizational Behavior", "Business Statistics", "Human Resource Management"],
+        advanced: ["Consumer Behavior", "Financial Management", "Operations Management", "Business Research Methods", "Entrepreneurship"],
+        professional: ["Strategic Management", "Final Business Project", "Internship", "Digital Marketing", "Business Ethics"],
+        skills: ["Presentation", "Excel", "Market research", "Communication", "Team leadership"],
+        careers: ["Marketing Executive", "HR Officer", "Business Analyst", "Entrepreneur", "Operations Coordinator"],
+        projects: ["Startup business plan", "Customer satisfaction survey", "Social media marketing campaign", "Competitor analysis", "Employee motivation study"]
+      },
+      "BS Accounting and Finance": {
+        focus: "accounting, auditing, taxation, investment and financial decision-making",
+        foundation: ["Financial Accounting", "Business Mathematics", "Microeconomics", "English", "Introduction to Finance"],
+        core: ["Cost Accounting", "Corporate Finance", "Business Law", "Statistics", "Auditing"],
+        advanced: ["Taxation", "Investment Analysis", "Financial Reporting", "Risk Management", "Islamic Finance"],
+        professional: ["Final Year Project", "Internship", "Portfolio Management", "Corporate Governance", "Financial Modelling"],
+        skills: ["Excel", "Accounting software", "Financial statements", "Tax basics", "Analytical thinking"],
+        careers: ["Accountant", "Financial Analyst", "Auditor", "Tax Consultant", "Banking Officer"],
+        projects: ["Company ratio analysis", "Personal budget planner", "Investment portfolio simulation", "Tax calculation guide", "Small business accounting system"]
+      },
+      "BS English": {
+        focus: "literature, linguistics, writing, criticism and communication",
+        foundation: ["Introduction to Literature", "English Grammar", "Academic Writing", "History of English Literature", "Communication Skills"],
+        core: ["Poetry", "Drama", "Novel", "Linguistics", "Literary Criticism"],
+        advanced: ["American Literature", "Postcolonial Literature", "Research Methodology", "Stylistics", "Translation Studies"],
+        professional: ["Research Project", "Teaching Practice / Internship", "Creative Writing", "Media Writing", "Discourse Analysis"],
+        skills: ["Academic writing", "Critical reading", "Editing", "Presentation", "Research"],
+        careers: ["English Teacher", "Content Writer", "Editor", "Translator", "Media Professional"],
+        projects: ["Comparative poetry analysis", "Short story collection", "Campus magazine", "Translation portfolio", "Literary research paper"]
+      },
+      "BS Mathematics": {
+        focus: "pure and applied mathematics, modelling, statistics and computation",
+        foundation: ["Calculus", "Algebra", "Analytical Geometry", "English", "Introduction to Computing"],
+        core: ["Linear Algebra", "Differential Equations", "Real Analysis", "Probability", "Numerical Analysis"],
+        advanced: ["Complex Analysis", "Topology", "Operations Research", "Mathematical Modelling", "Statistics"],
+        professional: ["Research Project", "Data Analysis", "Financial Mathematics", "Teaching Practice", "Internship"],
+        skills: ["Problem solving", "Proof writing", "MATLAB or Python", "Statistics", "Logical reasoning"],
+        careers: ["Mathematics Teacher", "Data Analyst", "Actuarial Assistant", "Researcher", "Operations Analyst"],
+        projects: ["Population growth model", "Traffic flow simulation", "Statistical survey analysis", "Numerical methods comparison", "Mathematical puzzle portfolio"]
+      },
+      "BS Physics": {
+        focus: "mechanics, electromagnetism, quantum physics, electronics and laboratory research",
+        foundation: ["Mechanics", "Calculus", "Electricity and Magnetism", "English", "Computing"],
+        core: ["Thermodynamics", "Optics", "Quantum Mechanics", "Mathematical Physics", "Electronics"],
+        advanced: ["Solid State Physics", "Nuclear Physics", "Astrophysics", "Computational Physics", "Research Methods"],
+        professional: ["Research Project", "Advanced Laboratory", "Materials Science", "Internship", "Scientific Writing"],
+        skills: ["Laboratory work", "Data analysis", "Python or MATLAB", "Scientific writing", "Problem solving"],
+        careers: ["Physics Teacher", "Research Assistant", "Lab Technologist", "Data Analyst", "Energy Sector Professional"],
+        projects: ["Solar cell efficiency study", "Pendulum data analysis", "Low-cost physics lab model", "Weather data analysis", "Semiconductor material review"]
+      },
+      "BS Chemistry": {
+        focus: "organic, inorganic, physical and analytical chemistry with laboratory skills",
+        foundation: ["General Chemistry", "Organic Chemistry Basics", "Mathematics", "English", "Biology or Physics"],
+        core: ["Inorganic Chemistry", "Physical Chemistry", "Analytical Chemistry", "Biochemistry", "Laboratory Techniques"],
+        advanced: ["Spectroscopy", "Industrial Chemistry", "Environmental Chemistry", "Medicinal Chemistry", "Research Methods"],
+        professional: ["Research Project", "Quality Control", "Internship", "Polymer Chemistry", "Green Chemistry"],
+        skills: ["Lab safety", "Titration and analysis", "Report writing", "Instrumentation", "Quality control"],
+        careers: ["Chemist", "Quality Control Analyst", "Lab Technologist", "Pharmaceutical Analyst", "Chemistry Teacher"],
+        projects: ["Water quality testing", "Natural indicator study", "Soap formulation", "Soil pH analysis", "Plastic waste awareness project"]
+      },
+      "BS Biology": {
+        focus: "cell biology, genetics, ecology, microbiology and life-science research",
+        foundation: ["Cell Biology", "General Biology", "Chemistry", "English", "Biostatistics Basics"],
+        core: ["Genetics", "Microbiology", "Plant Physiology", "Animal Physiology", "Ecology"],
+        advanced: ["Molecular Biology", "Biotechnology", "Immunology", "Bioinformatics", "Research Methods"],
+        professional: ["Research Project", "Internship", "Conservation Biology", "Medical Laboratory Techniques", "Scientific Writing"],
+        skills: ["Microscopy", "Lab techniques", "Data recording", "Scientific writing", "Field survey"],
+        careers: ["Biology Teacher", "Lab Technologist", "Research Assistant", "Environmental Officer", "Biotechnology Assistant"],
+        projects: ["Campus biodiversity survey", "Water microorganism study", "Plant growth experiment", "Genetic trait survey", "Waste recycling awareness project"]
+      },
+      "BS Psychology": {
+        focus: "human behavior, cognition, counselling, assessment and research",
+        foundation: ["Introduction to Psychology", "English", "Statistics", "Biology Basics", "Communication Skills"],
+        core: ["Developmental Psychology", "Social Psychology", "Personality Psychology", "Abnormal Psychology", "Research Methods"],
+        advanced: ["Counselling Psychology", "Clinical Psychology", "Psychological Testing", "Health Psychology", "Organizational Psychology"],
+        professional: ["Internship", "Research Project", "Case Study Practice", "Community Mental Health", "Ethics in Psychology"],
+        skills: ["Active listening", "Research", "Statistics", "Empathy", "Report writing"],
+        careers: ["School Counsellor", "HR Assistant", "Research Assistant", "Mental Health Support Worker", "Training Officer"],
+        projects: ["Student stress survey", "Study habits and performance study", "Social media and self-esteem research", "Memory experiment", "Mental health awareness campaign"]
+      },
+      "B.Ed Education": {
+        focus: "teaching methods, child development, curriculum, assessment and classroom management",
+        foundation: ["Foundations of Education", "Child Development", "English", "Teaching Skills", "Educational Psychology"],
+        core: ["Curriculum Development", "Classroom Management", "Assessment and Evaluation", "Instructional Technology", "Inclusive Education"],
+        advanced: ["Teaching Practicum", "Educational Research", "School Management", "Guidance and Counselling", "Subject Teaching Methods"],
+        professional: ["Teaching Internship", "Research Project", "Educational Leadership", "Curriculum Evaluation", "Professional Ethics"],
+        skills: ["Lesson planning", "Classroom communication", "Assessment design", "Patience", "Educational technology"],
+        careers: ["School Teacher", "Curriculum Assistant", "Education Officer", "Tutor", "Training Facilitator"],
+        projects: ["Interactive lesson plan", "Low-cost teaching aids", "Student assessment rubric", "Reading improvement activity", "Classroom behaviour study"]
+      },
+      "LLB Law": {
+        focus: "constitutional, criminal, civil, contract and procedural law with legal research",
+        foundation: ["Introduction to Law", "English", "Pakistan Studies", "Legal System", "Sociology or Political Science"],
+        core: ["Contract Law", "Criminal Law", "Constitutional Law", "Law of Torts", "Islamic Jurisprudence"],
+        advanced: ["Civil Procedure", "Criminal Procedure", "Evidence Law", "Company Law", "International Law"],
+        professional: ["Moot Court", "Legal Drafting", "Internship", "Research Project", "Professional Ethics"],
+        skills: ["Legal research", "Argumentation", "Drafting", "Case analysis", "Public speaking"],
+        careers: ["Advocate", "Legal Assistant", "Corporate Legal Officer", "Judicial Services Aspirant", "Legal Researcher"],
+        projects: ["Moot court memorial", "Case law digest", "Legal awareness campaign", "Contract drafting portfolio", "Constitutional rights research"]
+      },
+      "Pharm-D Pharmacy": {
+        focus: "medicines, pharmacology, pharmaceutics, patient care and drug safety",
+        foundation: ["Pharmaceutical Chemistry", "Human Anatomy", "Physiology", "Biochemistry", "English"],
+        core: ["Pharmacology", "Pharmaceutics", "Pharmacognosy", "Microbiology", "Pathology"],
+        advanced: ["Clinical Pharmacy", "Hospital Pharmacy", "Industrial Pharmacy", "Pharmacovigilance", "Biopharmaceutics"],
+        professional: ["Clinical Clerkship", "Internship", "Research Project", "Pharmacy Practice", "Drug Regulatory Affairs"],
+        skills: ["Drug knowledge", "Patient counselling", "Lab techniques", "Prescription review", "Attention to detail"],
+        careers: ["Clinical Pharmacist", "Hospital Pharmacist", "Industrial Pharmacist", "Regulatory Affairs Officer", "Medical Information Specialist"],
+        projects: ["Antibiotic awareness campaign", "Medication adherence survey", "Drug interaction chart", "Pharmacy inventory system", "Patient counselling guide"]
+      },
+      "MBBS": {
+        focus: "human body systems, disease, diagnosis, treatment and clinical skills",
+        foundation: ["Anatomy", "Physiology", "Biochemistry", "Community Medicine Basics", "English / Communication"],
+        core: ["Pathology", "Pharmacology", "Microbiology", "Forensic Medicine", "Community Medicine"],
+        advanced: ["Medicine", "Surgery", "Pediatrics", "Gynecology and Obstetrics", "ENT and Ophthalmology"],
+        professional: ["Clinical Rotations", "House Job Preparation", "Research Project", "Medical Ethics", "Emergency Medicine"],
+        skills: ["Clinical reasoning", "History taking", "Physical examination", "Medical ethics", "Teamwork"],
+        careers: ["Medical Officer", "Specialist Doctor", "Public Health Professional", "Medical Researcher", "Medical Educator"],
+        projects: ["Community health survey", "Disease awareness campaign", "Clinical case presentation", "Vaccination awareness project", "Medical research proposal"]
+      },
+      "BDS": {
+        focus: "oral health, dental anatomy, diagnosis, treatment and clinical practice",
+        foundation: ["Dental Anatomy", "Physiology", "Biochemistry", "Oral Histology", "English"],
+        core: ["Oral Pathology", "Dental Materials", "Pharmacology", "Oral Medicine", "Community Dentistry"],
+        advanced: ["Operative Dentistry", "Prosthodontics", "Orthodontics", "Oral Surgery", "Periodontology"],
+        professional: ["Clinical Rotations", "House Job Preparation", "Research Project", "Dental Ethics", "Practice Management"],
+        skills: ["Manual dexterity", "Patient communication", "Diagnosis", "Infection control", "Clinical documentation"],
+        careers: ["Dental Surgeon", "Orthodontics Aspirant", "Public Health Dentist", "Dental Educator", "Clinic Manager"],
+        projects: ["Oral hygiene campaign", "Dental anxiety survey", "Tooth decay awareness model", "Clinical case portfolio", "Community dental screening"]
+      },
+      "BS Electrical Engineering": {
+        focus: "circuits, electronics, power systems, signals, control and embedded systems",
+        foundation: ["Calculus", "Physics", "Circuit Analysis", "Programming Fundamentals", "English"],
+        core: ["Electronic Devices", "Digital Logic Design", "Signals and Systems", "Electromagnetic Fields", "Microprocessors"],
+        advanced: ["Power Systems", "Control Systems", "Communication Systems", "Embedded Systems", "Power Electronics"],
+        professional: ["Final Year Project", "Internship", "Renewable Energy", "Industrial Automation", "Engineering Management"],
+        skills: ["Circuit simulation", "MATLAB", "Embedded programming", "Technical drawing", "Troubleshooting"],
+        careers: ["Electrical Engineer", "Power Engineer", "Embedded Systems Engineer", "Automation Engineer", "Telecom Engineer"],
+        projects: ["Smart energy meter", "Solar charge controller", "Automatic street light", "Line-following robot", "Home automation system"]
+      },
+      "BS Mechanical Engineering": {
+        focus: "mechanics, thermodynamics, machines, manufacturing and design",
+        foundation: ["Calculus", "Physics", "Engineering Drawing", "Statics", "English"],
+        core: ["Dynamics", "Thermodynamics", "Mechanics of Materials", "Fluid Mechanics", "Machine Design"],
+        advanced: ["Heat Transfer", "Manufacturing Processes", "Control Engineering", "CAD/CAM", "Vibrations"],
+        professional: ["Final Year Project", "Internship", "Industrial Management", "Renewable Energy", "Maintenance Engineering"],
+        skills: ["CAD software", "Technical drawing", "Problem solving", "Workshop practice", "Simulation"],
+        careers: ["Mechanical Engineer", "Design Engineer", "Production Engineer", "Maintenance Engineer", "HVAC Engineer"],
+        projects: ["Solar water heater", "Mini wind turbine", "Automatic irrigation model", "Gear mechanism model", "Energy-efficient cooling system"]
+      },
+      "BS Civil Engineering": {
+        focus: "structures, construction, surveying, transportation, water and geotechnical engineering",
+        foundation: ["Calculus", "Physics", "Engineering Drawing", "Surveying Basics", "English"],
+        core: ["Mechanics of Solids", "Structural Analysis", "Concrete Technology", "Fluid Mechanics", "Geotechnical Engineering"],
+        advanced: ["Reinforced Concrete Design", "Steel Structures", "Transportation Engineering", "Hydrology", "Construction Management"],
+        professional: ["Final Year Project", "Internship", "Quantity Surveying", "Environmental Engineering", "Project Planning"],
+        skills: ["AutoCAD", "Surveying", "Estimation", "Site supervision", "Structural concepts"],
+        careers: ["Civil Engineer", "Site Engineer", "Structural Engineer", "Quantity Surveyor", "Transportation Engineer"],
+        projects: ["Bridge model", "Rainwater harvesting design", "Low-cost housing plan", "Road safety audit", "Concrete strength comparison"]
+      }
+    };
+
+    const genericProfile = {
+      focus: "core concepts, research, communication and practical skills in your field",
+      foundation: ["Core introductory subjects", "English / Communication Skills", "Mathematics or Statistics if required", "Computer Skills", "Islamic Studies or Pakistan Studies"],
+      core: ["Core departmental subjects", "Research Methods", "Elective subjects", "Practical / Laboratory work", "Presentation Skills"],
+      advanced: ["Advanced departmental subjects", "Specialization electives", "Fieldwork or practical training", "Research writing", "Professional ethics"],
+      professional: ["Final Year Project", "Internship", "Career preparation", "Research presentation", "Professional portfolio"],
+      skills: ["Communication", "Research", "Computer skills", "Presentation", "Time management"],
+      careers: ["Field specialist", "Research assistant", "Teacher / Trainer", "Project coordinator", "Public or private sector professional"],
+      projects: ["Departmental research project", "Community awareness campaign", "Survey-based study", "Professional portfolio", "Problem-solving project for your campus"]
+    };
+
+    function getProfile() {
+      return profiles[studentDegree] || genericProfile;
+    }
+
+    function getStage() {
+      if (semesterNumber <= 2) return { key: "foundation", label: "Foundation Stage" };
+      if (semesterNumber <= 4) return { key: "core", label: "Core Concepts Stage" };
+      if (semesterNumber <= 6) return { key: "advanced", label: "Advanced Learning Stage" };
+      return { key: "professional", label: "Professional / Final Stage" };
+    }
+
+    function bulletList(items) {
+      return items.map(function (item) { return "• " + item; }).join("\n");
+    }
+
+    function numberedList(items) {
+      return items.map(function (item, index) { return (index + 1) + ". " + item; }).join("\n");
+    }
+
+    function greetingName() {
+      return studentName ? ", " + studentName : "";
+    }
+
+    function addMessage(text, sender, saveToHistory) {
+      const message = document.createElement("div");
+      message.className = "message " + sender;
+      message.textContent = text;
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+      if (saveToHistory !== false && sender !== "bot typing") {
+        chatHistory.push({ sender: sender, text: text });
+      }
+      return message;
+    }
+
+    function setChatEnabled(enabled) {
+      messageInput.disabled = !enabled;
+      sendBtn.disabled = !enabled;
+      chips.forEach(function (chip) { chip.disabled = !enabled; });
+      messageInput.placeholder = enabled
+        ? "Ask about subjects, study plan, exams, projects or career..."
+        : "Select your profile first...";
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem("uniguideProfile", JSON.stringify({
+          name: studentName,
+          degree: degreeSelect.value,
+          otherDegree: otherDegreeInput.value.trim(),
+          semester: studentSemester
+        }));
+      } catch (error) {}
+    }
+
+    function restoreProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("uniguideProfile") || "null");
+        if (!saved) return;
+        studentNameInput.value = saved.name || "";
+        degreeSelect.value = saved.degree || "";
+        otherDegreeInput.value = saved.otherDegree || "";
+        semesterSelect.value = saved.semester || "";
+        otherDegreeWrap.classList.toggle("hidden", degreeSelect.value !== "Other");
+      } catch (error) {}
+    }
+
+    degreeSelect.addEventListener("change", function () {
+      otherDegreeWrap.classList.toggle("hidden", degreeSelect.value !== "Other");
+    });
+
+    startBtn.addEventListener("click", function () {
+      studentName = studentNameInput.value.trim();
+      studentDegree = degreeSelect.value === "Other" ? otherDegreeInput.value.trim() : degreeSelect.value;
+      studentSemester = semesterSelect.value;
+      semesterNumber = parseInt(studentSemester.replace(/\D/g, ""), 10) || 1;
+
+      if (!studentDegree || !studentSemester) {
+        alert("Please select your degree and semester first.");
+        return;
+      }
+
+      const profile = getProfile();
+      const stage = getStage();
+      profileBox.innerHTML = "";
+      const title = document.createElement("strong");
+      title.textContent = "Active Profile";
+      profileBox.appendChild(title);
+      profileBox.appendChild(document.createTextNode(
+        (studentName ? studentName + " • " : "") + studentDegree + " | " + studentSemester + " | " + stage.label
+      ));
+      profileBox.classList.remove("hidden");
+      chatSubtitle.textContent = "Guidance for " + studentDegree + " - " + studentSemester;
+      messages.innerHTML = "";
+      chatHistory = [];
+      setChatEnabled(true);
+      saveProfile();
+
+      addMessage(
+        "Assalam-o-Alaikum" + greetingName() + "! You are studying " + studentDegree + " in " + studentSemester + ".\n\n" +
+        "Your current stage is: " + stage.label + ".\n" +
+        "Main focus of your degree: " + profile.focus + ".\n\n" +
+        "Ask me about your subjects, weekly study plan, exam preparation, assignments, project ideas or career roadmap.\n\nCreated by Ahmad Hassan Ghauri.",
+        "bot"
+      );
+      messageInput.focus();
+    });
+
+    function subjectsReply() {
+      const profile = getProfile();
+      const stage = getStage();
+      return "For " + studentDegree + " in " + studentSemester + ", your likely focus areas are:\n\n" +
+        bulletList(profile[stage.key]) + "\n\n" +
+        "How to prioritize them:\n" +
+        "1. Mark the subject you find most difficult.\n" +
+        "2. Give it your first study session every day.\n" +
+        "3. Revise lectures within 24 hours.\n" +
+        "4. Practice questions instead of only reading.\n\n" +
+        "Note: Subject names can differ by university. Send me your actual subject names separated by commas and I will prioritize them for you.";
+    }
+
+    function studyPlanReply() {
+      const profile = getProfile();
+      const stage = getStage();
+      const subjects = profile[stage.key];
+      return "Here is a practical weekly study plan for " + studentDegree + " (" + studentSemester + "):\n\n" +
+        "Monday: " + subjects[0] + " - 90 minutes\n" +
+        "Tuesday: " + subjects[1] + " - 90 minutes\n" +
+        "Wednesday: " + subjects[2] + " - 90 minutes\n" +
+        "Thursday: " + subjects[3] + " - 90 minutes\n" +
+        "Friday: " + subjects[4] + " - 90 minutes\n" +
+        "Saturday: Assignments, practical work and weak topics - 2 hours\n" +
+        "Sunday: Full-week revision and short notes - 2 hours\n\n" +
+        "Daily rule: 25 minutes study + 5 minutes break. Repeat this cycle 3 times.\n" +
+        "After every class, spend 15 minutes revising the same lecture. This one habit can improve your CGPA a lot.";
+    }
+
+    function examReply() {
+      const profile = getProfile();
+      const stage = getStage();
+      return "Exam preparation plan for " + studentDegree + " - " + studentSemester + ":\n\n" +
+        "First 40% time: Complete concepts topic by topic.\n" +
+        "Next 30% time: Solve past-paper and important questions.\n" +
+        "Next 20% time: Make one-page short notes for every subject.\n" +
+        "Last 10% time: Only revision, formulas, definitions and diagrams.\n\n" +
+        "Start with these focus areas:\n" + bulletList(profile[stage.key]) + "\n\n" +
+        "Golden rule: Do not only read. Close the book and write or speak the answer from memory. This is called active recall and it is much stronger for exams.";
+    }
+
+    function assignmentReply() {
+      return "I can help you plan your " + studentDegree + " assignment professionally.\n\n" +
+        "Send me these four things:\n" +
+        "1. Assignment topic\n" +
+        "2. Subject name\n" +
+        "3. Submission date\n" +
+        "4. Required pages or words\n\n" +
+        "A strong assignment structure is:\n" +
+        "Title Page → Table of Contents → Introduction → Main Headings → Examples / Diagrams → Conclusion → References\n\n" +
+        "Do not copy directly from the internet. Read, understand, then write in your own words and add references.";
+    }
+
+    function projectReply() {
+      const profile = getProfile();
+      return "Project ideas for " + studentDegree + " in " + studentSemester + ":\n\n" +
+        numberedList(profile.projects) + "\n\n" +
+        "For a strong presentation, choose a project that solves a real student or community problem. Prepare:\n" +
+        "• Problem statement\n• Objectives\n• Methodology\n• Demo or results\n• Future improvements\n\n" +
+        "Tell me which idea you like and I will make its complete outline.";
+    }
+
+    function careerReply() {
+      const profile = getProfile();
+      return "Career roadmap for " + studentDegree + " - " + studentSemester + ":\n\n" +
+        "Possible careers:\n" + bulletList(profile.careers) + "\n\n" +
+        "Skills to build now:\n" + bulletList(profile.skills) + "\n\n" +
+        "Your semester-wise mission:\n" +
+        "• Semesters 1-2: Build strong basics and communication skills.\n" +
+        "• Semesters 3-4: Learn practical tools and make small projects.\n" +
+        "• Semesters 5-6: Build a portfolio and apply for internships.\n" +
+        "• Semesters 7-8: Final year project, CV, LinkedIn and interview preparation.\n\n" +
+        "Do not wait for the final semester. One small project every semester will make your CV powerful.";
+    }
+
+    function presentationReply() {
+      return "For a confident university presentation:\n\n" +
+        "1. Keep one main idea on each slide.\n" +
+        "2. Use large fonts and very little text.\n" +
+        "3. Start with the problem, then your solution.\n" +
+        "4. Practice aloud at least three times.\n" +
+        "5. Prepare answers for likely questions.\n" +
+        "6. Keep a PDF backup of your slides.\n\n" +
+        "Tell me your presentation topic and time limit. I will make your slide outline and speaking script.";
+    }
+
+    function cgpaReply() {
+      return "To improve your CGPA in " + studentSemester + ":\n\n" +
+        "1. Never miss quizzes and assignments; they are easy marks.\n" +
+        "2. Revise every lecture on the same day.\n" +
+        "3. Ask teachers about important topics before exams.\n" +
+        "4. Practice previous papers with a timer.\n" +
+        "5. Protect your sleep before exams.\n" +
+        "6. Focus first on subjects where improvement is easiest.\n\n" +
+        "Consistency beats last-night study. Even 90 focused minutes daily can change your result.";
+    }
+
+    function stressReply() {
+      return "It is normal to feel pressure in university" + greetingName() + ". Let us make it manageable:\n\n" +
+        "1. Write every pending task on paper.\n" +
+        "2. Choose only the most urgent task.\n" +
+        "3. Work on it for 25 minutes.\n" +
+        "4. Take a short walk and drink water.\n" +
+        "5. Sleep properly; a tired brain cannot learn well.\n\n" +
+        "If stress feels severe or continuous, please talk to a trusted teacher, family member or university counsellor. You do not have to handle it alone.";
+    }
+
+    function subjectListReply(items) {
+      const cleaned = items.map(function (item) { return item.trim(); }).filter(Boolean);
+      return "Great. For your " + studentSemester + " subjects, use this priority order:\n\n" +
+        numberedList(cleaned) + "\n\n" +
+        "Study method:\n" +
+        "• Give the first two subjects 90 minutes on alternate days.\n" +
+        "• Give the remaining subjects 45-60 minutes each.\n" +
+        "• Revise all subjects briefly on Sunday.\n" +
+        "• Move any subject with a quiz or assignment deadline to the top.\n\n" +
+        "Tell me which subject is most difficult and I will make a focused plan for it.";
+    }
+
+    function createReply(userText) {
+      const text = userText.toLowerCase().trim();
+      const profile = getProfile();
+
+      if ((text.match(/,/g) || []).length >= 2 && text.length < 220) {
+        return subjectListReply(userText.split(","));
+      }
+      if (/(assalam|hello|hi|hey|salam)/.test(text) && text.length < 35) {
+        return "Wa-Alaikum-Assalam" + greetingName() + "! How can I help you with your " + studentDegree + " studies in " + studentSemester + "?";
+      }
+      if (/(subject|course|parhna|parhai|focus|syllabus)/.test(text)) return subjectsReply();
+      if (/(study plan|timetable|time table|schedule|routine|plan bana)/.test(text)) return studyPlanReply();
+      if (/(exam|paper|test|quiz|midterm|final|preparation|tayari)/.test(text)) return examReply();
+      if (/(assignment|homework|report|essay)/.test(text)) return assignmentReply();
+      if (/(project|fyp|final year)/.test(text)) return projectReply();
+      if (/(career|job|internship|roadmap|future|scope)/.test(text)) return careerReply();
+      if (/(presentation|slides|viva|bolna|speaking)/.test(text)) return presentationReply();
+      if (/(cgpa|gpa|marks|grade|result)/.test(text)) return cgpaReply();
+      if (/(stress|tension|pressure|thak|pareshan|anxiety|depress)/.test(text)) return stressReply();
+      if (/(skill|seekhna|learn|certificate|course karna)/.test(text)) {
+        return "Best skills for " + studentDegree + " in " + studentSemester + ":\n\n" + bulletList(profile.skills) +
+          "\n\nStart with only one skill for the next 30 days. Practice daily and make one small project or portfolio piece from it.";
+      }
+      if (/(thank|shukria|jazak)/.test(text)) {
+        return "You are most welcome" + greetingName() + ". Keep going step by step. Small daily progress becomes a big result.";
+      }
+      if (/(who created|who made|creator|developer|kis ne banaya|kisne banaya|banane wala|ahmad hassan ghauri)/.test(text)) {
+        return "UniGuide was created by Ahmad Hassan Ghauri.\n\nHe built this smart assistant to help university students receive guidance according to their degree and semester, including subjects, study plans, assignments, projects and career direction.";
+      }
+      if (/(who are you|tum kon|your name|uniguide)/.test(text)) {
+        return "I am UniGuide, a smart assistant created by Ahmad Hassan Ghauri for university students. I adjust my guidance according to your degree and semester: " + studentDegree + ", " + studentSemester + ".";
+      }
+
+      return "I understand your question" + greetingName() + ". For a " + studentDegree + " student in " + studentSemester +
+        ", connect this topic with your current stage: " + getStage().label + ".\n\n" +
+        "Your degree mainly focuses on " + profile.focus + ".\n\n" +
+        "Please tell me the subject name or exact topic, and I will guide you step by step. You can also ask for:\n" +
+        "• My subjects\n• Weekly study plan\n• Exam preparation\n• Assignment outline\n• Project ideas\n• Career roadmap";
+    }
+
+    function sendMessage(text) {
+      const cleanText = text.trim();
+      if (!cleanText || !studentDegree || !studentSemester) return;
+      addMessage(cleanText, "user");
+      messageInput.value = "";
+      setChatEnabled(false);
+      const typingMessage = addMessage("UniGuide is thinking...", "bot typing");
+      setTimeout(function () {
+        typingMessage.remove();
+        addMessage(createReply(cleanText), "bot");
+        setChatEnabled(true);
+        messageInput.focus();
+      }, 650);
+    }
+
+    chatForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      sendMessage(messageInput.value);
+    });
+
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () { sendMessage(chip.dataset.prompt); });
+    });
+
+    clearBtn.addEventListener("click", function () {
+      if (!studentDegree) return;
+      messages.innerHTML = "";
+      chatHistory = [];
+      addMessage("Chat cleared. How can I help you with your " + studentDegree + " studies in " + studentSemester + "?", "bot");
+    });
+
+    downloadBtn.addEventListener("click", function () {
+      if (!chatHistory.length) {
+        alert("Start the chat first, then download it.");
+        return;
+      }
+      const content = "UniGuide Chat\nCreated by Ahmad Hassan Ghauri\n" + studentDegree + " | " + studentSemester + "\n\n" +
+        chatHistory.map(function (item) {
+          return (item.sender === "user" ? "Student: " : "UniGuide: ") + item.text;
+        }).join("\n\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "uniguide-chat.txt";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    restoreProfile();
+  </script>
+</body>
+</html>
