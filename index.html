@@ -6,6 +6,14 @@
   <meta name="description" content="UniGuide, created by Ahmad Hassan Ghauri, gives degree and semester based guidance to university students.">
   <meta name="author" content="Ahmad Hassan Ghauri">
   <title>UniGuide - Smart University Student Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="UniGuide">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
       --ink: #172033;
@@ -117,6 +125,7 @@
         </div>
       </div>
       <div class="hero-badge">✨ Created by Ahmad Hassan Ghauri</div>
+      <button id="installBtn" class="icon-btn" style="display:none;background:linear-gradient(135deg,#4f46e5,#0284c7);color:#fff;border:0;padding:11px 16px">📱 Install UniGuide App</button>
     </header>
 
     <section class="layout">
@@ -173,7 +182,7 @@
 
         <div class="mini-features" aria-label="UniGuide features">
           <span>📚 Subjects</span><span>🗓️ Study Plan</span>
-          <span>📝 Assignments</span><span>🚀 Career</span>
+          <span>📝 Assignments</span><span>💻 Programming</span><span>🚀 Career</span>
         </div>
       </aside>
 
@@ -205,6 +214,7 @@ Please select your degree and semester from the Student Profile section, then cl
           <button class="chip" type="button" disabled data-prompt="Help me plan my assignment.">📝 Assignment Help</button>
           <button class="chip" type="button" disabled data-prompt="Give me project ideas for my degree and semester.">💡 Project Ideas</button>
           <button class="chip" type="button" disabled data-prompt="Give me a career roadmap for my degree.">🚀 Career Roadmap</button>
+          <button class="chip" type="button" disabled data-prompt="What is C++?">💻 Programming Help</button>
         </div>
 
         <form id="chatForm" class="chat-form">
@@ -567,7 +577,7 @@ Please select your degree and semester from the Student Profile section, then cl
         "Assalam-o-Alaikum" + greetingName() + "! You are studying " + studentDegree + " in " + studentSemester + ".\n\n" +
         "Your current stage is: " + stage.label + ".\n" +
         "Main focus of your degree: " + profile.focus + ".\n\n" +
-        "Ask me about your subjects, weekly study plan, exam preparation, assignments, project ideas or career roadmap.\n\nCreated by Ahmad Hassan Ghauri.",
+        "Ask me about your subjects, weekly study plan, exam preparation, assignments, project ideas, career roadmap or programming (C++, Python and Java).\n\nCreated by Ahmad Hassan Ghauri.",
         "bot"
       );
       messageInput.focus();
@@ -692,6 +702,53 @@ Please select your degree and semester from the Student Profile section, then cl
         "Tell me which subject is most difficult and I will make a focused plan for it.";
     }
 
+
+    function programmingReply(text) {
+      if (/(factorial)/.test(text)) {
+        return "Factorial means multiplying a number by every positive whole number below it. For example, 5! = 5 x 4 x 3 x 2 x 1 = 120.\n\nC++ program:\n#include <iostream>\nusing namespace std;\nint main() {\n    int n = 5, fact = 1;\n    for (int i = 1; i <= n; i++) fact *= i;\n    cout << fact;\n    return 0;\n}\n\nPython:\nn = 5\nfact = 1\nfor i in range(1, n + 1):\n    fact *= i\nprint(fact)";
+      }
+      if (/(\beven\b|\bodd\b)/.test(text)) {
+        return "A number is even if it is completely divisible by 2, and odd if it is not. We check this with the modulus operator (%).\n\nC++:\nint n = 7;\nif (n % 2 == 0) cout << \"Even\";\nelse cout << \"Odd\";\n\nPython:\nn = 7\nprint(\"Even\" if n % 2 == 0 else \"Odd\")";
+      }
+      if (/(prime)/.test(text)) {
+        return "A prime number is greater than 1 and has only two factors: 1 and itself. Examples: 2, 3, 5, 7, 11.\n\nPython check:\nn = 7\nis_prime = n > 1\nfor i in range(2, n):\n    if n % i == 0:\n        is_prime = False\n        break\nprint(is_prime)";
+      }
+      if (/(hello world|first program|pehla program)/.test(text)) {
+        return "Hello World is usually the first program in any language. It simply prints a message on the screen.\n\nC++:\n#include <iostream>\nusing namespace std;\nint main() {\n    cout << \"Hello World\";\n    return 0;\n}\n\nPython:\nprint(\"Hello World\")\n\nJava:\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello World\");\n    }\n}";
+      }
+      if (/(\bclass\b|\bobject\b|\boop\b|object oriented|encapsulation|inheritance|polymorphism|abstraction)/.test(text)) {
+        return "OOP (Object-Oriented Programming) is a way of writing programs using classes and objects.\n\n• Class: a blueprint or design. Example: class Student.\n• Object: a real thing made from the class. Example: one student named Ahmad.\n• Encapsulation: keeping data and methods together and protecting the data.\n• Inheritance: one class reusing features of another class.\n• Polymorphism: one action behaving in different ways.\n• Abstraction: showing only important details and hiding complexity.\n\nC++ example:\nclass Student {\npublic:\n    string name;\n    void study() { cout << name << \" is studying\"; }\n};";
+      }
+      if (/(array|list)/.test(text)) {
+        return "An array stores many values of the same type in one variable, using index numbers starting from 0.\n\nC++:\nint marks[3] = {80, 90, 75};\ncout << marks[0];  // 80\n\nPython (list):\nmarks = [80, 90, 75]\nprint(marks[0])  # 80\n\nJava:\nint[] marks = {80, 90, 75};\nSystem.out.println(marks[0]);";
+      }
+      if (/(function|method)/.test(text)) {
+        return "A function is a reusable block of code that performs one task. It can take input (parameters) and return output.\n\nC++:\nint add(int a, int b) {\n    return a + b;\n}\n// add(2, 3) gives 5\n\nPython:\ndef add(a, b):\n    return a + b\n\nFunctions make code shorter, cleaner and easier to test.";
+      }
+      if (/(loop|for loop|while|do while|repeat)/.test(text)) {
+        return "A loop repeats code until a condition becomes false.\n\n1. for loop: used when we know how many times to repeat.\nfor (int i = 1; i <= 5; i++) cout << i;\n\n2. while loop: checks the condition first.\nint i = 1;\nwhile (i <= 5) { cout << i; i++; }\n\n3. do-while loop: runs at least once, then checks the condition.\n\nPython for loop:\nfor i in range(1, 6):\n    print(i)";
+      }
+      if (/(if else|if-else|condition|conditional|switch)/.test(text)) {
+        return "Conditions help a program make decisions.\n\nC++ example:\nint marks = 75;\nif (marks >= 50) cout << \"Pass\";\nelse cout << \"Fail\";\n\nPython:\nmarks = 75\nif marks >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")\n\nUse switch when one value has many fixed choices, like menu options 1, 2 and 3.";
+      }
+      if (/(variable|data type|datatype|int |float|char|string|boolean)/.test(text)) {
+        return "A variable is a named box in memory that stores a value. Its data type tells the computer what kind of value it holds.\n\nCommon data types:\n• int: whole numbers, e.g. 10\n• float / double: decimal numbers, e.g. 3.14\n• char: one character, e.g. 'A'\n• string: text, e.g. \"Ahmad\"\n• bool: true or false\n\nC++:\nint age = 18;\nstring name = \"Ahmad\";\n\nPython (type is automatic):\nage = 18\nname = \"Ahmad\"";
+      }
+      if (/(compiler|interpreter)/.test(text)) {
+        return "A compiler translates the whole program into machine code before running it. C++ and Java mainly use compilation. Errors are usually reported before execution.\n\nAn interpreter translates and runs code line by line. Python works this way, so testing small pieces is quick.\n\nSimple difference: compiler = whole book translated first; interpreter = one line translated and read at a time.";
+      }
+      if (/(python)/.test(text)) {
+        return "Python is a high-level, easy-to-read programming language. It is widely used in Artificial Intelligence, data science, automation, web development and scripting.\n\nExample:\nname = \"Ahmad\"\nprint(\"Hello\", name)\n\nFor a BS Artificial Intelligence student, Python is one of the most important languages to master.";
+      }
+      if (/(java)/.test(text)) {
+        return "Java is an object-oriented programming language known for the idea of 'write once, run anywhere' through the Java Virtual Machine (JVM). It is used in Android apps, enterprise software and large systems.\n\nExample:\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello Java\");\n    }\n}";
+      }
+      if (/(c\+\+|cpp)/.test(text)) {
+        return "C++ is a general-purpose, object-oriented programming language developed as an extension of C. It is fast and gives the programmer strong control over memory, so it is used in games, operating systems, competitive programming and high-performance software.\n\nExample:\n#include <iostream>\nusing namespace std;\nint main() {\n    cout << \"Hello C++\";\n    return 0;\n}\n\nAsk me about variables, loops, functions, arrays, classes or a factorial program.";
+      }
+      return "Programming Help is ready. Ask me any of these:\n\n• What is C++?\n• What is Python?\n• What is Java?\n• What is a variable?\n• Explain loops\n• Explain functions\n• Explain arrays\n• What is a class and object?\n• Write a factorial program\n• Check even or odd\n• Compiler vs interpreter\n\nI will explain in simple English with a small code example.";
+    }
+
     function createReply(userText) {
       const text = userText.toLowerCase().trim();
       const profile = getProfile();
@@ -702,6 +759,7 @@ Please select your degree and semester from the Student Profile section, then cl
       if (/(assalam|hello|hi|hey|salam)/.test(text) && text.length < 35) {
         return "Wa-Alaikum-Assalam" + greetingName() + "! How can I help you with your " + studentDegree + " studies in " + studentSemester + "?";
       }
+      if (/(c\+\+|cpp|python|java|programming|coding|code|variable|data type|loop|function|array|class|object|oop|factorial|prime number|even|odd|hello world|compiler|interpreter|if else)/.test(text)) return programmingReply(text);
       if (/(subject|course|parhna|parhai|focus|syllabus)/.test(text)) return subjectsReply();
       if (/(study plan|timetable|time table|schedule|routine|plan bana)/.test(text)) return studyPlanReply();
       if (/(exam|paper|test|quiz|midterm|final|preparation|tayari)/.test(text)) return examReply();
@@ -719,7 +777,7 @@ Please select your degree and semester from the Student Profile section, then cl
         return "You are most welcome" + greetingName() + ". Keep going step by step. Small daily progress becomes a big result.";
       }
       if (/(who created|who made|creator|developer|kis ne banaya|kisne banaya|banane wala|ahmad hassan ghauri)/.test(text)) {
-        return "UniGuide was created by Ahmad Hassan Ghauri.\n\nHe built this smart assistant to help university students receive guidance according to their degree and semester, including subjects, study plans, assignments, projects and career direction.";
+        return "UniGuide was created by Ahmad Hassan Ghauri.\n\nHe built this smart assistant to help university students receive guidance according to their degree and semester, including subjects, study plans, assignments, projects, career direction and programming help.";
       }
       if (/(who are you|tum kon|your name|uniguide)/.test(text)) {
         return "I am UniGuide, a smart assistant created by Ahmad Hassan Ghauri for university students. I adjust my guidance according to your degree and semester: " + studentDegree + ", " + studentSemester + ".";
@@ -729,7 +787,7 @@ Please select your degree and semester from the Student Profile section, then cl
         ", connect this topic with your current stage: " + getStage().label + ".\n\n" +
         "Your degree mainly focuses on " + profile.focus + ".\n\n" +
         "Please tell me the subject name or exact topic, and I will guide you step by step. You can also ask for:\n" +
-        "• My subjects\n• Weekly study plan\n• Exam preparation\n• Assignment outline\n• Project ideas\n• Career roadmap";
+        "• My subjects\n• Weekly study plan\n• Exam preparation\n• Assignment outline\n• Project ideas\n• Career roadmap\n• Programming help (C++, Python, Java)";
     }
 
     function sendMessage(text) {
@@ -781,6 +839,30 @@ Please select your degree and semester from the Student Profile section, then cl
     });
 
     restoreProfile();
+  </script>
+
+  <script>
+    // UniGuide installable web app (PWA) - added for Ahmad Hassan Ghauri
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (installBtn) installBtn.style.display = 'inline-block';
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.style.display = 'none';
+      });
+    }
+    window.addEventListener('appinstalled', () => { if (installBtn) installBtn.style.display = 'none'; });
   </script>
 </body>
 </html>
