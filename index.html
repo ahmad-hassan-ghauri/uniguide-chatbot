@@ -132,6 +132,7 @@
       <aside class="card setup">
         <h2>Student Profile</h2>
         <p>Select your degree and semester. UniGuide will adjust subjects, study plans, projects and career guidance according to your studies.</p>
+        <p style="padding:12px;border:1px solid #bfdbfe;border-radius:13px;background:#eff6ff;color:#1e3a8a;line-height:1.55;font-size:14px"><strong>Privacy notice:</strong> Your name (if entered), degree, semester and questions may be recorded by UniGuide's creator to improve UniGuide and add useful study answers. Please do not share passwords or sensitive personal information.</p>
 
         <label for="studentName">Your Name <span style="color:#94a3b8;font-weight:500">(optional)</span></label>
         <input id="studentName" type="text" placeholder="Example: Ahmad" autocomplete="name">
@@ -182,7 +183,7 @@
 
         <div class="mini-features" aria-label="UniGuide features">
           <span>📚 Subjects</span><span>🗓️ Study Plan</span>
-          <span>📝 Assignments</span><span>💻 Programming</span><span>🚀 Career</span>
+          <span>📝 Assignments</span><span>💻 Programming</span><span>🚀 Career</span><span>🤖 Real AI: 20/day</span>
         </div>
       </aside>
 
@@ -222,7 +223,7 @@ Please select your degree and semester from the Student Profile section, then cl
           <button id="sendBtn" class="send-btn" type="submit" disabled>Send</button>
         </form>
 
-        <p class="note">UniGuide gives general academic guidance. Subject names and semester plans can vary by university, so always confirm your official course outline.</p>
+        <p class="note">UniGuide gives general academic guidance. Subject names and semester plans can vary by university, so always confirm your official course outline. Fed answers are instant; new questions can use real AI up to 20 times per device per day. Your name (if entered), degree, semester and question may be recorded to improve UniGuide.</p>
       </section>
     </section>
     <footer>UniGuide • Created by <strong>Ahmad Hassan Ghauri</strong> • Made to help university students study with direction</footer>
@@ -245,11 +246,17 @@ Please select your degree and semester from the Student Profile section, then cl
     const clearBtn = document.getElementById("clearBtn");
     const downloadBtn = document.getElementById("downloadBtn");
 
+    // Paste Ahmad's deployed Google Apps Script Web App URL here.
+    // It must end with /exec. Never paste the PawsAPI key in this file.
+    const UNIGUIDE_BACKEND_URL = "https://script.google.com/macros/s/AKfycbw_kQT5NpMRHUSuGAwR5LfAz2SozB5Hevo-IS1RbRHxQIy4Xe08WICZLS7f-UYsAtwklQ/exec";
+    const DAILY_REAL_AI_LIMIT = 20;
+
     let studentName = "";
     let studentDegree = "";
     let studentSemester = "";
     let semesterNumber = 1;
     let chatHistory = [];
+    let isSending = false;
 
     const profiles = {
       "BS Artificial Intelligence": {
@@ -577,7 +584,7 @@ Please select your degree and semester from the Student Profile section, then cl
         "Assalam-o-Alaikum" + greetingName() + "! You are studying " + studentDegree + " in " + studentSemester + ".\n\n" +
         "Your current stage is: " + stage.label + ".\n" +
         "Main focus of your degree: " + profile.focus + ".\n\n" +
-        "Ask me about your subjects, weekly study plan, exam preparation, assignments, project ideas, career roadmap or programming (C++, Python and Java).\n\nCreated by Ahmad Hassan Ghauri.",
+        "Ask me about your subjects, weekly study plan, exam preparation, assignments, project ideas, career roadmap or programming (C++, Python and Java).\n\nFed answers are instant. New questions can be answered by real AI, up to 20 real-AI questions per device per day. Your name (if entered), degree, semester and question may be recorded to improve UniGuide.\n\nCreated by Ahmad Hassan Ghauri.",
         "bot"
       );
       messageInput.focus();
@@ -790,19 +797,191 @@ Please select your degree and semester from the Student Profile section, then cl
         "• My subjects\n• Weekly study plan\n• Exam preparation\n• Assignment outline\n• Project ideas\n• Career roadmap\n• Programming help (C++, Python, Java)";
     }
 
-    function sendMessage(text) {
+    function genericFedFallback() {
+      const profile = getProfile();
+      return "I understand your question" + greetingName() + ". For a " + studentDegree + " student in " + studentSemester +
+        ", connect this topic with your current stage: " + getStage().label + ".\n\n" +
+        "Your degree mainly focuses on " + profile.focus + ".\n\n" +
+        "Please tell me the subject name or exact topic, and I will guide you step by step. You can also ask for:\n" +
+        "• My subjects\n• Weekly study plan\n• Exam preparation\n• Assignment outline\n• Project ideas\n• Career roadmap\n• Programming help (C++, Python, Java)";
+    }
+
+    function getDeviceId() {
+      const storageKey = "uniguideDeviceId";
+      try {
+        let deviceId = localStorage.getItem(storageKey);
+        if (deviceId && /^[A-Za-z0-9][A-Za-z0-9._-]{7,99}$/.test(deviceId)) return deviceId;
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          deviceId = window.crypto.randomUUID();
+        } else {
+          deviceId = "device-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+        }
+        localStorage.setItem(storageKey, deviceId);
+        return deviceId;
+      } catch (error) {
+        return "device-session-" + Math.random().toString(36).slice(2, 14);
+      }
+    }
+
+    function isKnownProgrammingQuestion(text) {
+      if (/(linked list|binary tree|graph algorithm|pointer|file handling|exception handling|data structure)/.test(text)) return false;
+      if (/(factorial|even|odd|prime number|hello world|compiler|interpreter)/.test(text)) return true;
+      if (/(what is|define|definition|introduction|about|kya hai|batao).*(c\+\+|cpp|python|java)/.test(text)) return true;
+      if (/(c\+\+|cpp|python|java).*(what is|define|definition|introduction|kya hai)/.test(text)) return true;
+      if (/(programming|coding|code).*(variable|data type|loop|function|array|class|object|oop|if else|condition)/.test(text)) return true;
+      if (/^(explain|what is|define|batao)?\s*(a\s+)?(variable|data types?|loops?|functions?|arrays?|class|object|oop|if else|conditions?)\??$/.test(text)) return true;
+      return false;
+    }
+
+    // Returns a fed reply only when UniGuide already has a specific ready
+    // answer. Returning null sends a genuinely new question to real AI.
+    function getFedReply(userText) {
+      const text = userText.toLowerCase().trim();
+
+      if ((text.match(/,/g) || []).length >= 2 && text.length < 220) return createReply(userText);
+      if (/(assalam|hello|hi|hey|salam)/.test(text) && text.length < 35) return createReply(userText);
+      if (/(thank|shukria|jazak)/.test(text) && text.length < 80) return createReply(userText);
+      if (/(who created|who made|creator|developer|kis ne banaya|kisne banaya|banane wala|ahmad hassan ghauri)/.test(text)) return createReply(userText);
+      if (/(who are you|tum kon|your name|uniguide)/.test(text) && text.length < 80) return createReply(userText);
+      if (isKnownProgrammingQuestion(text)) return createReply(userText);
+
+      if (/(my subjects|subjects should i|subjects.*focus|focus.*subjects|semester subjects|subjects.*semester|my syllabus|syllabus.*semester|parhna|parhai)/.test(text)) return createReply(userText);
+      if (/(study plan|timetable|time table|study schedule|study routine|plan bana)/.test(text)) return createReply(userText);
+      if (/(exam preparation|prepare for.*exam|exam.*preparation|exam.*tayari|paper.*preparation|quiz.*prepare|midterm.*prepare|final.*prepare)/.test(text)) return createReply(userText);
+      if (/(help me plan my assignment|assignment.*structure|assignment.*outline|assignment.*plan|assignment kese|assignment kaise)/.test(text)) return createReply(userText);
+      if (/(project ideas|give me.*project|project.*degree|fyp ideas|final year project ideas)/.test(text)) return createReply(userText);
+      if (/(career roadmap|career.*degree|job.*roadmap|internship.*roadmap|future scope|degree.*scope)/.test(text)) return createReply(userText);
+      if (/(presentation tips|presentation.*confident|slides.*tips|viva.*tips|presentation kese|presentation kaise)/.test(text)) return createReply(userText);
+      if (/(cgpa|gpa|improve.*marks|improve.*grade|result.*improve)/.test(text)) return createReply(userText);
+      if (/(stress|tension|pressure|thak|pareshan|anxiety|depress)/.test(text)) return createReply(userText);
+      if (/(best skills|skills.*degree|skills.*semester|skill seekhna|certificate.*degree|learn.*skill)/.test(text)) return createReply(userText);
+
+      return null;
+    }
+
+    function backendIsConfigured() {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(UNIGUIDE_BACKEND_URL);
+    }
+
+    async function postToBackend(payload) {
+      if (!backendIsConfigured()) {
+        const error = new Error("Backend URL is not configured.");
+        error.code = "NOT_CONFIGURED";
+        throw error;
+      }
+
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 50000) : null;
+
+      try {
+        const response = await fetch(UNIGUIDE_BACKEND_URL, {
+          method: "POST",
+          // text/plain keeps this a CORS simple request, so the browser does
+          // not send a preflight request that Apps Script cannot answer.
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
+        const responseText = await response.text();
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch (error) {
+          const parseError = new Error("Backend returned an unreadable response.");
+          parseError.code = "BAD_BACKEND_RESPONSE";
+          throw parseError;
+        }
+        if (!response.ok && !data.errorCode) {
+          const httpError = new Error("Backend request failed.");
+          httpError.code = "BACKEND_HTTP_" + response.status;
+          throw httpError;
+        }
+        return data;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+
+    function baseBackendPayload(question, source) {
+      return {
+        name: studentName,
+        degree: studentDegree,
+        semester: studentSemester,
+        question: question,
+        deviceId: getDeviceId(),
+        source: source
+      };
+    }
+
+    function recordFedQuestion(question, fedAnswer) {
+      if (!backendIsConfigured()) return;
+      const payload = baseBackendPayload(question, "fed");
+      payload.fedAnswer = fedAnswer;
+      // Recording must never block or break the instant fed answer.
+      postToBackend(payload).catch(function () {});
+    }
+
+    async function askRealAi(question) {
+      const payload = baseBackendPayload(question, "real-ai");
+      const data = await postToBackend(payload);
+      if (!data.ok || !data.answer) {
+        const error = new Error(data.message || "Real AI could not answer right now.");
+        error.code = data.errorCode || "AI_ERROR";
+        error.remaining = data.remaining;
+        throw error;
+      }
+      return data;
+    }
+
+    async function sendMessage(text) {
       const cleanText = text.trim();
-      if (!cleanText || !studentDegree || !studentSemester) return;
+      if (!cleanText || !studentDegree || !studentSemester || isSending) return;
+
+      isSending = true;
       addMessage(cleanText, "user");
       messageInput.value = "";
       setChatEnabled(false);
-      const typingMessage = addMessage("UniGuide is thinking...", "bot typing");
-      setTimeout(function () {
+
+      const fedReply = getFedReply(cleanText);
+      const typingMessage = addMessage(
+        fedReply ? "UniGuide is thinking..." : "UniGuide real AI is thinking...",
+        "bot typing"
+      );
+
+      try {
+        if (fedReply) {
+          recordFedQuestion(cleanText, fedReply);
+          await new Promise(function (resolve) { setTimeout(resolve, 450); });
+          typingMessage.remove();
+          addMessage(fedReply, "bot");
+          return;
+        }
+
+        const data = await askRealAi(cleanText);
         typingMessage.remove();
-        addMessage(createReply(cleanText), "bot");
+        let answer = data.answer;
+        if (typeof data.remaining === "number") {
+          answer += "\n\nReal-AI questions left today: " + data.remaining + "/" + DAILY_REAL_AI_LIMIT + ".";
+        }
+        addMessage(answer, "bot");
+      } catch (error) {
+        typingMessage.remove();
+        let prefix;
+        if (error && error.code === "DAILY_LIMIT") {
+          prefix = "You have used your 20 real-AI questions for today. Real AI will reset tomorrow. Fed UniGuide answers are still available.\n\n";
+        } else if (error && error.code === "NOT_CONFIGURED") {
+          prefix = "Real AI is not connected yet, so here is UniGuide's fed guidance:\n\n";
+        } else {
+          prefix = "Real AI could not answer right now, so here is UniGuide's fed guidance:\n\n";
+        }
+        addMessage(prefix + genericFedFallback(), "bot");
+      } finally {
+        isSending = false;
         setChatEnabled(true);
         messageInput.focus();
-      }, 650);
+      }
     }
 
     chatForm.addEventListener("submit", function (event) {
