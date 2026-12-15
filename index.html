@@ -89,6 +89,10 @@
     .bot { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.04); }
     .user { align-self: flex-end; background: linear-gradient(135deg,#4f46e5,#0284c7); color: #fff; border-bottom-right-radius: 6px; }
     .typing { color: var(--muted); font-style: italic; }
+    .message .md-heading { display: block; font-weight: 800; font-size: 1.05em; margin: 6px 0 2px; }
+    .message code { font-family: Consolas, "Courier New", monospace; font-size: .92em; background: #eef2ff; padding: 1px 5px; border-radius: 6px; }
+    .message pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 12px; margin: 8px 0; }
+    .message pre code { background: transparent; color: inherit; padding: 0; }
     .quick-actions { padding: 14px 20px 0; display: flex; flex-wrap: wrap; gap: 9px; background: #fff; }
     .chip { border: 1px solid #c7d2fe; background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 9px 13px; cursor: pointer; font-weight: 700; }
     .chip:hover:not(:disabled) { background: #e0e7ff; }
@@ -505,10 +509,38 @@ Please select your degree and semester from the Student Profile section, then cl
       return studentName ? ", " + studentName : "";
     }
 
+    function formatBotText(text) {
+      // Escape first so AI text can never inject HTML, then render simple Markdown.
+      let html = String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      const codeBlocks = [];
+      html = html.replace(/```[a-zA-Z0-9+#-]*\n?([\s\S]*?)```/g, function (match, code) {
+        codeBlocks.push("<pre><code>" + code.replace(/\n$/, "") + "</code></pre>");
+        return "\u0001" + (codeBlocks.length - 1) + "\u0001";
+      });
+      html = html
+        .replace(/^#{1,6}\s+(.+)$/gm, '<span class="md-heading">$1</span>')
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+        .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+        .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1")
+        .replace(/^\s*[-*]\s+/gm, "• ");
+      html = html.replace(/\u0001(\d+)\u0001/g, function (match, index) {
+        return codeBlocks[Number(index)] || "";
+      });
+      return html;
+    }
+
     function addMessage(text, sender, saveToHistory) {
       const message = document.createElement("div");
       message.className = "message " + sender;
-      message.textContent = text;
+      if (sender === "bot") {
+        message.innerHTML = formatBotText(text);
+      } else {
+        message.textContent = text;
+      }
       messages.appendChild(message);
       messages.scrollTop = messages.scrollHeight;
       if (saveToHistory !== false && sender !== "bot typing") {
@@ -1030,7 +1062,7 @@ Please select your degree and semester from the Student Profile section, then cl
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
-      if (installBtn) installBtn.style.display = 'inline-block';
+      if (false && installBtn) installBtn.style.display = 'inline-block'; // Install option hidden until final launch, as advised by sir
     });
     if (installBtn) {
       installBtn.addEventListener('click', async () => {
