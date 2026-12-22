@@ -136,7 +136,7 @@
       <aside class="card setup">
         <h2>Student Profile</h2>
         <p>Select your degree and semester. UniGuide will adjust subjects, study plans, projects and career guidance according to your studies.</p>
-        <p style="padding:12px;border:1px solid #bfdbfe;border-radius:13px;background:#eff6ff;color:#1e3a8a;line-height:1.55;font-size:14px"><strong>Privacy notice:</strong> Your name (if entered), degree, semester and questions may be recorded by UniGuide's creator to improve UniGuide and add useful study answers. Please do not share passwords or sensitive personal information.</p>
+        <p style="padding:12px;border:1px solid #bfdbfe;border-radius:13px;background:#eff6ff;color:#1e3a8a;line-height:1.55;font-size:14px"><strong>Privacy notice:</strong> Your name (if entered), degree, semester and questions may be recorded by UniGuide's creator to improve UniGuide and add useful study answers. For follow-up questions, your last few messages may be sent to real AI so it can understand the conversation. Please do not share passwords or sensitive personal information.</p>
 
         <label for="studentName">Your Name <span style="color:#94a3b8;font-weight:500">(optional)</span></label>
         <input id="studentName" type="text" placeholder="Example: Ahmad" autocomplete="name">
@@ -795,7 +795,7 @@ Please select your degree and semester from the Student Profile section, then cl
       if ((text.match(/,/g) || []).length >= 2 && text.length < 220) {
         return subjectListReply(userText.split(","));
       }
-      if (/(assalam|hello|hi|hey|salam)/.test(text) && text.length < 35) {
+      if (/\b(assalam|hello|hi|hey|salam)\b/.test(text) && text.length < 35) {
         return "Wa-Alaikum-Assalam" + greetingName() + "! How can I help you with your " + studentDegree + " studies in " + studentSemester + "?";
       }
       if (/(c\+\+|cpp|python|java|programming|coding|code|variable|data type|loop|function|array|class|object|oop|factorial|prime number|even|odd|hello world|compiler|interpreter|if else)/.test(text)) return programmingReply(text);
@@ -865,13 +865,216 @@ Please select your degree and semester from the Student Profile section, then cl
       return false;
     }
 
+    // Recorded-question feeding (December 2026 records).
+    // Repeated questions are merged into one clean answer. Personal,
+    // emergency, abusive and unclear records get safe general replies;
+    // no student's name or private record is copied into UniGuide.
+    function getRecordedFedReply(userText) {
+      const text = userText.toLowerCase().trim().replace(/\s+/g, " ");
+
+      if (/(bp|blood pressure).*(low|kam|gir)|low bp|sister ka bp/.test(text) && /(emergency|ambulance|sister|behosh|saans|seene|chest|cold|thandi|sardi|abhi|foran)/.test(text)) {
+        return "Ye emergency ho sakti hai. Pakistan mein foran 1122 par call karein aur exact location aur symptoms bataein. Agar ambulance aa rahi hai to un se rabte mein rahein.\n\n" +
+          "• Mareez ko leta dein aur tangen thodi oonchi kar dein, lekin agar saans lene mein mushkil ya seene mein dard ho to aadha bithaa dein.\n" +
+          "• Garmi dein, kapre dheele karein aur akele na chhorein.\n" +
+          "• Doctor/ambulance ki hidayat ke baghair dawa, khana ya zyada pani na dein.\n" +
+          "• Behosh, saans ki takleef, seene ka dard, confusion, thandi/geeli jild ya khoon behna ho to ye bohat urgent hai.\n\n" +
+          "Low BP ki wajah dehydration, khoon ki kami/behna, infection, dawa ka asar, dil ya hormone ka masla ho sakta hai. Asal wajah doctor check karke hi bata sakta hai.";
+      }
+      if (/(bp|blood pressure).*(low|kam|gir)|low bp/.test(text)) {
+        return "Low blood pressure ki aam wajahen dehydration, khoon ki kami ya khoon behna, infection, kuch dawaon ka asar, dil ke masail aur hormone ki kharabi ho sakti hain.\n\nHalki alamat mein leta kar tangen thodi oonchi karna, pani peena (agar doctor ne mana na kiya ho) aur aaram madad kar sakta hai. Behosh hona, saans ki takleef, seene ka dard, confusion ya thandi/geeli jild ho to foran 1122 par call karein. Baar baar low BP ho to doctor se checkup zaroor karwayein.";
+      }
+      if (/(harassment|harasment).*(bach|protect|safe|rok)|class ki larki.*harassment/.test(text)) {
+        return "Agar kisi student ko harassment ho rahi hai to us ki baat ko serious lein, usay akela na chhorein aur kisi trusted teacher, department ya university ki harassment committee ko report karein. Saboot mehfooz rakhein, lekin victim ki marzi aur privacy ka khayal rakhein. Foran khatra ho to 1122 ya police ko call karein.";
+      }
+      if (/(class ki (bachi|larki)|larki set|girl.*set|bachi set)/.test(text)) {
+        return "Class mein kisi ko 'set' karne ke bajaye respectful aur safe tareeqa ye hai:\n\n" +
+          "• Pehle parhai aur group work tak normal, polite baat rakho.\n" +
+          "• Kisi ko baar baar message, follow ya pressure mat karo. 'No' ya khamoshi ko respect karo.\n" +
+          "• Dosti sirf dono ki marzi aur university ke rules ke andar honi chahiye.\n" +
+          "• Apni personality, parhai aur confidence par kaam karo; yehi sab se achi impression hai.";
+      }
+      if (/^(gando|gandu|harami|kutta|kutti)[!. ]*$/.test(text)) {
+        return "Main aap ki madad ke liye hoon. Apna sawal saaf lafzon mein likh dein — subject, assignment, programming ya university guidance — main simple tareeqay se jawab dunga.";
+      }
+      if (/^(ok|okay|theek hai|thik hai)[!. ]*$/.test(text)) {
+        return "Theek hai" + greetingName() + ". Jab ready hon, apna agla sawal bhej dein.";
+      }
+      if (/^(g3h|al)[!. ]*$/.test(text)) {
+        return "Aap ka message mukammal samajh nahi aaya. Kya aap AI, algorithm, ya kisi subject ke topic ke baare mein poochna chahte hain? Poora sawal likh dein, main simple jawab dunga.";
+      }
+      if (/^(semester\s*[1-8]|mera semester)$/.test(text)) return subjectsReply();
+
+      if (/(prime minister.*(england|uk|britain)|england.*prime minister|president.*(america|usa|united states)|america.*president)/.test(text)) {
+        return "England ka apna alag Prime Minister nahi hota; poore United Kingdom (UK) ka Prime Minister hota hai. America (USA) mein Prime Minister ke bajaye President hota hai.\n\n" +
+          "December 2026 ke record ke mutabiq UK ke Prime Minister Andy Burnham aur USA ke President Donald Trump hain. Ye current maloomat badal sakti hai, is liye latest tasdeeq official source se kar lein.";
+      }
+      if (/(who created|creator of|kis ne banaya).*(microsoft|gta|san andreas)|microsoft.*(founder|creator)|gta.*(creator|banaya)/.test(text)) {
+        const microsoft = "Microsoft was founded in 1975 by Bill Gates and Paul Allen.";
+        const gta = "GTA: San Andreas was developed by Rockstar North and published by Rockstar Games. It was not made by one person; a large team of designers, programmers, artists and writers created it.";
+        const uniguide = /(uniguide|who created you|your creator)/.test(text) ? "UniGuide was created by Ahmad Hassan Ghauri.\n\n" : "";
+        if (/microsoft/.test(text) && /(gta|san andreas)/.test(text)) return uniguide + microsoft + "\n\n" + gta;
+        return uniguide + (/microsoft/.test(text) ? microsoft : gta);
+      }
+      if (/(founder of pakistan|pakistan.*founder|who created pakistan)/.test(text) && /(india|bharat)/.test(text)) {
+        return "Pakistan ki tehreek ki qayadat Quaid-e-Azam Muhammad Ali Jinnah ne ki, is liye unhein Founder of Pakistan kaha jata hai.\n\n" +
+          "India ka koi aik founder nahi hai. Modern India 1947 mein azad hua; Mahatma Gandhi, Jawaharlal Nehru, Sardar Vallabhbhai Patel aur bohat se doosre rehnumaon ne is mein aham kirdar ada kiya.";
+      }
+      if (/(who created india|india.*(created|founder)|bharat.*banaya)/.test(text)) {
+        return "India ko kisi aik shakhs ne create nahi kiya. Ye aik bohat purani tehzeeb wala mulk hai. Modern Republic of India 1947 mein azadi ke baad bana aur is ka constitution 1950 mein nafiz hua. Mahatma Gandhi, Jawaharlal Nehru, Sardar Patel aur bohat se rehnumaon ne azadi aur nayi riyasat ki tashkeel mein hissa liya.";
+      }
+      if (/(muhammad ali jinnah|quaid.?e.?azam|jinnah kon)/.test(text) && !/(current|news|latest|today|aaj)/.test(text)) {
+        return "Muhammad Ali Jinnah Pakistan ke bani aur pehle Governor-General thay. Unhon ne Muslim League ki qayadat ki aur 1947 mein Pakistan ke qiyam mein markazi kirdar ada kiya. Unhein Quaid-e-Azam, yani 'Great Leader', kaha jata hai.";
+      }
+      if (/(imran khan)/.test(text) && /(who is|kon hai|kaun hai|about|biography|intro)/.test(text) && !/(current|news|latest|today|aaj|court|jail|election|case)/.test(text)) {
+        return "Imran Khan Pakistan ke sabiq cricketer aur siyasatdan hain. Woh Pakistan cricket team ke captain rahe aur 1992 ka Cricket World Cup jeeta. Baad mein unhon ne Pakistan Tehreek-e-Insaf (PTI) banayi aur 2018 se 2022 tak Pakistan ke Prime Minister rahe.";
+      }
+      if (/(founder of mfc|mfc.*founder)/.test(text)) {
+        return "MFC ka matlab wazeh karna zaroori hai. Agar MFC se murad Microsoft Foundation Classes hai, to is ka koi aik founder nahi; ye Microsoft ki team ne C++ programmers ke liye banayi thi. Agar kisi company ya club ki baat hai to us ka poora naam likh dein.";
+      }
+      if (/(history of dera ghazi khan|dera ghazi khan.*history|d\.?g\.? khan.*history|dg khan.*tareekh)/.test(text)) {
+        return "Dera Ghazi Khan, jise D.G. Khan bhi kehte hain, South Punjab ka tareekhi sheher hai. Is ka naam Baloch sardar Ghazi Khan Mirani ke naam par hai; 'Dera' ka matlab rehaish ya basti hai. Ye ilaqa Indus River aur Koh-e-Sulaiman ke darmiyan hone ki wajah se trade aur safar ke liye aham raha. British daur mein ye zila bana, aur 1947 ke baad Pakistan ka hissa bana. Aaj ye D.G. Khan Division ka markaz hai aur Ghazi University bhi yahan hai.";
+      }
+      if (/^(d\.?g\.? ?khan|dera ghazi khan)[?.! ]*$/.test(text)) {
+        return "D.G. Khan ka poora naam Dera Ghazi Khan hai. Ye South Punjab, Pakistan ka sheher aur zila hai, Indus River ke maghribi kinare ke qareeb. Ye D.G. Khan Division ka headquarters hai. Yahan Ghazi University hai, aur qareeb Fort Munro aur Koh-e-Sulaiman mashhoor hain.";
+      }
+      if (/(pakistan ke provinces|provinces of pakistan|pakistan.*subay|pakistan.*soobay)/.test(text)) {
+        return "Pakistan ke 4 provinces hain:\n\n• Punjab\n• Sindh\n• Khyber Pakhtunkhwa\n• Balochistan\n\nIslamabad Capital Territory aur Gilgit-Baltistan/Azad Jammu and Kashmir ko aam tor par provinces nahi kaha jata; un ka administrative status mukhtalif hai.";
+      }
+      if (/(tevta)/.test(text) && /(what is|kya hai|full form|about|meaning)/.test(text) && !/(admission|deadline|fee|fees|course list|apply)/.test(text)) {
+        return "TEVTA ka matlab hai Technical Education and Vocational Training Authority. Ye Pakistan mein provincial level par technical aur vocational taleem ko chalati aur regulate karti hai, masalan polytechnic institutes, vocational centres, short courses, diplomas aur practical job skills. Ye aam university degree ke bajaye hunar aur rozgar par zyada focus karti hai. Apne province ki official TEVTA website se latest courses check karein.";
+      }
+
+      if (/(decision tree).*(entropy|split)|entropy.*decision tree/.test(text)) {
+        return "A decision tree chooses the split that makes the groups purest. Entropy measures impurity: 0 means pure, and higher entropy means more mixed.\n\n" +
+          "Example: 10 students, 6 Pass and 4 Fail.\n" +
+          "Entropy = -(0.6 log2 0.6 + 0.4 log2 0.4) = 0.971.\n\n" +
+          "Suppose a split gives Group A: 5 Pass, 0 Fail (entropy 0) and Group B: 1 Pass, 4 Fail (entropy 0.722). Weighted entropy = (5/10 x 0) + (5/10 x 0.722) = 0.361.\n\n" +
+          "Information Gain = 0.971 - 0.361 = 0.610. The tree prefers the split with the highest information gain because it reduces confusion the most.";
+      }
+      if (/(overfitting)/.test(text)) {
+        return "Overfitting means a machine-learning model memorises the training data too closely, including noise, so it performs well on old data but poorly on new data.\n\nExample: a student memorises only past-paper answers and cannot solve a slightly changed question.\n\nCommon fixes: more data, simpler model, cross-validation, regularization, pruning a decision tree, and stopping training at the right time.";
+      }
+      if (/(bayes theorem|bayes rule)/.test(text)) {
+        return "Bayes' theorem updates a probability when new evidence arrives:\n\nP(A|B) = P(B|A) x P(A) / P(B)\n\n" +
+          "Example: 1% of people have a disease. A test detects it 90% of the time, but gives a false positive 5% of the time.\n" +
+          "P(disease | positive) = (0.90 x 0.01) / [(0.90 x 0.01) + (0.05 x 0.99)] = 0.009 / 0.0585 = about 15.4%.\n\n" +
+          "So even after a positive test, the chance is not 90%, because the disease was rare at the start.";
+      }
+      if (/(supervised).*(unsupervised)|unsupervised.*supervised/.test(text)) {
+        return "Supervised learning uses labelled data: the model learns from examples with correct answers, such as emails marked spam or not spam. It is used for classification and regression.\n\n" +
+          "Unsupervised learning uses unlabelled data: the model finds patterns or groups itself, such as grouping customers by behaviour. It is used for clustering and dimensionality reduction.\n\n" +
+          "Simple yaad rakhein: supervised = teacher ke saath jawab, unsupervised = jawab ke baghair pattern dhoondna.";
+      }
+      if (/(quantum entanglement)/.test(text)) {
+        return "Quantum entanglement means two particles can be linked in one shared quantum state, so measuring one gives information about the result for the other, even when they are far apart.\n\n" +
+          "It does not let us send a useful message faster than light, because each single result looks random until the two results are compared through normal communication.";
+      }
+      if (/(neural network)/.test(text) && !/(project|assignment|code|program|applications in|use cases)/.test(text)) {
+        return "A neural network is a computer model inspired by connected brain cells. It has layers of small units called neurons. Each connection has a weight, and training adjusts these weights so the network gets better at a task.\n\n" +
+          "Example: to recognise a cat photo, early layers detect edges, later layers detect ears and face patterns, and the final layer predicts 'cat'. Neural networks are used in image recognition, language models, speech recognition and recommendation systems.";
+      }
+      if (/(machine learning)/.test(text) && !/(project|assignment|code|program|applications in|use cases)/.test(text)) {
+        if (/two short sentences|2 short sentences|two sentences/.test(text)) return "Machine learning is a part of AI where computers learn patterns from data. It helps them make predictions or decisions on new examples.";
+        return "Machine learning is a part of AI in which a computer learns patterns from data instead of following only fixed rules. For example, after seeing many labelled emails, it can learn to predict whether a new email is spam. It is used in recommendations, fraud detection, medical prediction, translation and self-driving systems.";
+      }
+      if (/^(ai|artificial intelligence)[?.! ]*$|what is artificial intelligence|artificial intelligence kya/.test(text)) {
+        return "Artificial Intelligence (AI) means making computers perform tasks that normally need human intelligence, such as understanding language, recognising images, learning from data, planning and making decisions. Machine learning and neural networks are important parts of AI.";
+      }
+      if (/(mitochondri)/.test(text)) {
+        return "The mitochondrion (plural: mitochondria) is an organelle inside a cell. It produces most of the cell's energy in the form of ATP through cellular respiration, so it is often called the powerhouse of the cell.";
+      }
+      if (/(aim of ict|ict ka maqsad|purpose of ict|what is ict)/.test(text)) {
+        return "ICT means Information and Communication Technology. Its aim is to create, store, process and share information quickly and accurately using computers, software, the internet and communication devices. In education, ICT helps students learn, research, present work and communicate.";
+      }
+      if (/(^|\b)(cgp|cgpa|gpa)(\b|$)/.test(text)) {
+        return "You probably mean CGPA: Cumulative Grade Point Average. It is your overall grade average across all completed semesters, weighted by credit hours.\n\n" +
+          "CGPA = Total Quality Points / Total Credit Hours\n" +
+          "Quality Points for a course = Grade Point x Credit Hours.\n\n" +
+          "Example: A (4.0) in a 3-credit course and B (3.0) in a 4-credit course gives (12 + 12) / 7 = 3.43. Exact grade points vary by university, so check your own rules.";
+      }
+      if (/(logical in qr|logic in qr|qr.*logic|quantitative reasoning.*logic)/.test(text)) {
+        return "QR mein logic ka matlab hai statements ko sahi tareeqay se jodna aur result nikaalna.\n\n" +
+          "• AND: dono statements true hon to result true.\n" +
+          "• OR: kam az kam aik true ho to result true.\n" +
+          "• NOT: true ko false aur false ko true kar deta hai.\n" +
+          "• If P then Q: P true ho to Q bhi true hona chahiye.\n\n" +
+          "Example: P = 'Barish hai', Q = 'Zameen geeli hai'. Agar P true hai aur rule 'If P then Q' hai, to Q true hoga. Agar aap QR code ki baat kar rahe hain to wazeh likh dein.";
+      }
+      if (/^exclusive[?.! ]*$|meaning of exclusive|exclusive ka matlab/.test(text)) {
+        return "Exclusive means limited to one person, group or thing, and not open to everyone. Example: an exclusive club allows only members to enter.";
+      }
+      if (/(nested loop)/.test(text)) {
+        if (/python/.test(text)) return "Nested loop matlab aik loop ke andar doosra loop.\n\n```python\nfor i in range(1, 4):\n    for j in range(1, 3):\n        print(i, j)\n```\nYe total 3 x 2 = 6 lines print karega.";
+        if (/java/.test(text)) return "Nested loop matlab aik loop ke andar doosra loop.\n\n```java\nfor (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= 2; j++) {\n        System.out.println(i + \" \" + j);\n    }\n}\n```\nYe total 3 x 2 = 6 lines print karega.";
+        return "Nested loop matlab aik loop ke andar doosra loop. Bahar wala loop aik dafa chalta hai, andar wala loop apni poori dafaen mukammal karta hai.\n\n" +
+          "```cpp\nfor (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= 2; j++) {\n        cout << i << \" \" << j << endl;\n    }\n}\n```\n" +
+          "Ye total 3 x 2 = 6 lines print karega. Nested loops tables, patterns aur 2D arrays mein use hote hain.";
+      }
+      if (/(programming fundamental|programming fundamentals|fundamental.*c\+\+|^c\+\+ code[?.! ]*$)/.test(text)) {
+        return "Programming Fundamentals mein variables, input/output, conditions, loops, functions aur arrays seekhe jate hain.\n\n" +
+          "```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int marks;\n    cout << \"Enter marks: \";\n    cin >> marks;\n\n    if (marks >= 50) {\n        cout << \"Pass\";\n    } else {\n        cout << \"Fail\";\n    }\n    return 0;\n}\n```\n" +
+          "Is program mein variable, input, condition aur output — chaar bunyadi concepts use hue hain.";
+      }
+      if (/^(programming|programing|coding)[?.! ]*$|what is programming|programming kya/.test(text)) {
+        return "Programming means writing clear instructions for a computer so it can perform a task. A programmer uses a language such as C++, Python or Java to write code, then the computer follows that code step by step. Apps, websites, games and AI systems are all built through programming.";
+      }
+      if (/^\.?html[?.! ]*$|what is html|html kya/.test(text)) {
+        return "HTML means HyperText Markup Language. It is used to structure a web page with headings, paragraphs, images and links. A file ending in .html can be opened in a browser.\n\n" +
+          "```html\n<!DOCTYPE html>\n<html>\n<head><title>My Page</title></head>\n<body><h1>Hello</h1></body>\n</html>\n```";
+      }
+
+      if (/(which ai.*(you|uniguide)|what kind of ai.*(you|uniguide)|your ai model|uniguide.*model|backend.*model|backend pr knsa model|konsa model use kar|kaunsa model use kar)/.test(text)) {
+        return "UniGuide do hisson mein kaam karta hai: pehle fed answers, jo Ahmad Hassan Ghauri ne tayyar kiye hain; aur naye sawalon ke liye real AI language model. Exact backend model waqt ke saath badal sakta hai, is liye UniGuide usay fixed naam se nahi batata. Aap ke liye aham baat ye hai ke jawab simple, degree aur semester ke mutabiq ho.";
+      }
+      if (/(how ahmad made you|ahmad.*made you|ahmad.*banaya|owner ke bare|owner.*bata|tumhara owner)/.test(text)) {
+        return "UniGuide ko Ahmad Hassan Ghauri ne banaya hai. Unhon ne degree aur semester ke mutabiq fed guidance, programming help, question records aur naye sawalon ke liye real-AI route joda, taake university students ko simple aur timely madad mil sake.";
+      }
+      if (/(tum kya kya kar sakte|what can you do|tum kya kar sakte|your capabilities)/.test(text)) {
+        return "Main UniGuide hoon. Main aap ki degree aur semester ke mutabiq subjects, study plan, exam preparation, assignment structure, project ideas, career roadmap aur programming help de sakta hoon. Naye study sawalon par real AI bhi jawab de sakta hai, rozana limit ke andar.";
+      }
+      if (/(kn kn se language|kis kis language|which languages|language me bat|language mein baat)/.test(text)) {
+        return "Main English, Roman Urdu aur Urdu mein baat kar sakta hoon. Aap jis language mein sawal likhein ge, main koshish karunga usi language mein simple jawab doon.";
+      }
+      if (/(tum kaha rahte|tum kahan rehte|where do you live|tumhara ghar)/.test(text)) {
+        return "Main aik online assistant hoon, mera koi physical ghar nahi hai. Aap mujhe UniGuide ke link par kabhi bhi khol sakte hain. Mujhe Ahmad Hassan Ghauri ne university students ki madad ke liye banaya hai.";
+      }
+      if (/(mera name btao|mera naam batao|my name|mera name kya)/.test(text)) {
+        return studentName ? "Aap ne apna naam " + studentName + " likha tha." :
+          "Aap ne profile mein naam nahi likha. Agar aap naam likh dein to main usi naam se baat kar sakta hoon.";
+      }
+      if (/(kya hal hai|kya haal hai|how are you|how are you doing)/.test(text)) {
+        return "Main theek hoon, shukria" + greetingName() + ". Aap sunayein, parhai kaisi ja rahi hai? Koi subject, assignment ya programming sawal ho to bhej dein.";
+      }
+      if (/^(hy|hi|hello|hey|salam|assalam)/.test(text) && text.length < 35) {
+        return "Wa-Alaikum-Assalam" + greetingName() + "! Main UniGuide hoon. Aap apni " + studentDegree + " ki parhai ke baare mein kya poochna chahte hain?";
+      }
+      if ((/(khana|khaana).*(kya|cheye|chahiye)|what should i eat|mujhe.*khana/.test(text)) && !/(diet plan|weight|diabetes|allergy|protein|calories)/.test(text)) {
+        return "Aaj ke liye simple aur balanced khana behtar hai: daal ya chicken, roti/chawal, sabzi aur salad. Agar bhook zyada hai to dahi ya phal bhi le lein. Agar koi allergy ya doctor ki pabandi hai to us ka khayal rakhein. Aap ghar ka khana chahte hain ya bahar ka?";
+      }
+      if (/(تلاوت|tilawat)/.test(text)) {
+        return "تلاوت کا لفظی معنی ہے پڑھنا، زبانی پڑھنا اور پیروی کرنا۔ اصطلاح میں تلاوت سے مراد قرآن مجید کو تجوید کے قواعد کے ساتھ پڑھنا ہے۔";
+      }
+      if (/(مرحباً|marhaba).*(بنگالی|البنغالية|بنغالية|bengali|bangla)|translate.*marhaba.*bengali/.test(text)) {
+        return "مرحباً کا بنگالی ترجمہ ہے: হ্যালো (Hello)۔ اسلامی سلام کے طور پر আসসালামু আলাইকুম بھی کہا جاتا ہے۔";
+      }
+      if (/^muneeb[?.! ]*$|muneeb.*(meaning|matlab|mtlb)/.test(text)) {
+        return "Muneeb Arabic naam hai. Is ka matlab hai Allah ki taraf rujoo karne wala, tauba karne wala. Naam ke exact meaning ke liye authentic naam-meaning source se tasdeeq kar lena behtar hai.";
+      }
+      if (/(musfirah|musfira).*(meaning|matlab|mtlb|urdu)/.test(text)) {
+        return "Musfirah ka Urdu matlab roshan, chamakdar aur noor phailane wali bataya jata hai. Kuch jagah is ka matlab muskurane wali bhi likha jata hai, is liye exact Arabic origin ke liye authentic source se tasdeeq kar lein.";
+      }
+      return null;
+    }
+
     // Returns a fed reply only when UniGuide already has a specific ready
     // answer. Returning null sends a genuinely new question to real AI.
     function getFedReply(userText) {
+      const recordedReply = getRecordedFedReply(userText);
+      if (recordedReply) return recordedReply;
       const text = userText.toLowerCase().trim();
 
       if ((text.match(/,/g) || []).length >= 2 && text.length < 220 && /(subject|course|parhna|study|focus)/.test(text)) return createReply(userText);
-      if (/(assalam|hello|hi|hey|salam)/.test(text) && text.length < 35) return createReply(userText);
+      if (/\b(assalam|hello|hi|hey|salam)\b/.test(text) && text.length < 35) return createReply(userText);
       if (/(thank|shukria|jazak)/.test(text) && text.length < 80) return createReply(userText);
       if (/(who created (you|uniguide)|who made (you|uniguide)|your creator|your developer|uniguide.*(creator|developer|kis ne banaya|kisne banaya)|kis ne (tumhein|uniguide ko) banaya|ahmad hassan ghauri)/.test(text)) return createReply(userText);
       if (/(who are you|tum kon|your name|uniguide)/.test(text) && text.length < 80) return createReply(userText);
@@ -955,8 +1158,33 @@ Please select your degree and semester from the Student Profile section, then cl
       postToBackend(payload).catch(function () {});
     }
 
+    function buildConversationContext() {
+      // chatHistory already includes the current user question at the end.
+      // Send only the last 4 earlier messages, each shortened, plus a tiny
+      // summary of older student questions. This keeps follow-ups useful
+      // without sending the whole chat or increasing cost much.
+      const earlier = chatHistory.slice(0, -1);
+      const recent = earlier.slice(-4).map(function (item) {
+        return {
+          role: item.sender === "user" ? "user" : "assistant",
+          content: String(item.text || "").substring(0, 700)
+        };
+      }).filter(function (item) { return item.content.trim(); });
+      const older = earlier.slice(0, -4).slice(-6).map(function (item) {
+        const label = item.sender === "user" ? "Student asked" : "UniGuide answered";
+        return label + ": " + String(item.text || "").replace(/\s+/g, " ").substring(0, 90);
+      }).filter(Boolean);
+      return {
+        history: recent,
+        summary: older.length ? ("Earlier chat summary: " + older.join(" | ")).substring(0, 600) : ""
+      };
+    }
+
     async function askRealAi(question) {
       const payload = baseBackendPayload(question, "real-ai");
+      const context = buildConversationContext();
+      payload.history = context.history;
+      payload.summary = context.summary;
       const data = await postToBackend(payload);
       if (!data.ok || !data.answer) {
         const error = new Error(data.message || "Real AI could not answer right now.");
@@ -1029,7 +1257,7 @@ Please select your degree and semester from the Student Profile section, then cl
       if (!studentDegree) return;
       messages.innerHTML = "";
       chatHistory = [];
-      addMessage("Chat cleared. How can I help you with your " + studentDegree + " studies in " + studentSemester + "?", "bot");
+      addMessage("Chat cleared. How can I help you with your " + studentDegree + " studies in " + studentSemester + "?", "bot", false);
     });
 
     downloadBtn.addEventListener("click", function () {
