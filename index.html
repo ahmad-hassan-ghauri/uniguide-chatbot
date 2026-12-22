@@ -815,7 +815,7 @@ Please select your degree and semester from the Student Profile section, then cl
       if (/(thank|shukria|jazak)/.test(text)) {
         return "You are most welcome" + greetingName() + ". Keep going step by step. Small daily progress becomes a big result.";
       }
-      if (/(who created|who made|creator|developer|kis ne banaya|kisne banaya|banane wala|ahmad hassan ghauri)/.test(text)) {
+      if (/(who created (you|uniguide)|who made (you|uniguide)|your creator|your developer|uniguide.*(creator|developer|kis ne banaya|kisne banaya)|kis ne (tumhein|uniguide ko) banaya|ahmad hassan ghauri)/.test(text)) {
         return "UniGuide was created by Ahmad Hassan Ghauri.\n\nHe built this smart assistant to help university students receive guidance according to their degree and semester, including subjects, study plans, assignments, projects, career direction and programming help.";
       }
       if (/(who are you|tum kon|your name|uniguide)/.test(text)) {
@@ -870,10 +870,10 @@ Please select your degree and semester from the Student Profile section, then cl
     function getFedReply(userText) {
       const text = userText.toLowerCase().trim();
 
-      if ((text.match(/,/g) || []).length >= 2 && text.length < 220) return createReply(userText);
+      if ((text.match(/,/g) || []).length >= 2 && text.length < 220 && /(subject|course|parhna|study|focus)/.test(text)) return createReply(userText);
       if (/(assalam|hello|hi|hey|salam)/.test(text) && text.length < 35) return createReply(userText);
       if (/(thank|shukria|jazak)/.test(text) && text.length < 80) return createReply(userText);
-      if (/(who created|who made|creator|developer|kis ne banaya|kisne banaya|banane wala|ahmad hassan ghauri)/.test(text)) return createReply(userText);
+      if (/(who created (you|uniguide)|who made (you|uniguide)|your creator|your developer|uniguide.*(creator|developer|kis ne banaya|kisne banaya)|kis ne (tumhein|uniguide ko) banaya|ahmad hassan ghauri)/.test(text)) return createReply(userText);
       if (/(who are you|tum kon|your name|uniguide)/.test(text) && text.length < 80) return createReply(userText);
       if (isKnownProgrammingQuestion(text)) return createReply(userText);
 
