@@ -617,7 +617,8 @@ Please select your degree and semester from the Student Profile section, then cl
         "Your current stage is: " + stage.label + ".\n" +
         "Main focus of your degree: " + profile.focus + ".\n\n" +
         "Ask me about your subjects, weekly study plan, exam preparation, assignments, project ideas, career roadmap or programming (C++, Python and Java).\n\nFed answers are instant. New questions can be answered by real AI, up to 20 real-AI questions per device per day. Your name (if entered), degree, semester and question may be recorded to improve UniGuide.\n\nCreated by Ahmad Hassan Ghauri.",
-        "bot"
+        "bot",
+        false
       );
       messageInput.focus();
     });
@@ -1164,12 +1165,22 @@ Please select your degree and semester from the Student Profile section, then cl
       // summary of older student questions. This keeps follow-ups useful
       // without sending the whole chat or increasing cost much.
       const earlier = chatHistory.slice(0, -1);
-      const recent = earlier.slice(-4).map(function (item) {
-        return {
-          role: item.sender === "user" ? "user" : "assistant",
-          content: String(item.text || "").substring(0, 700)
-        };
-      }).filter(function (item) { return item.content.trim(); });
+      const recent = [];
+      earlier.slice(-4).forEach(function (item) {
+        const role = item.sender === "user" ? "user" : "assistant";
+        const content = String(item.text || "").substring(0, 500).trim();
+        if (!content) return;
+        // Do not send an opening assistant greeting, and merge repeated
+        // roles so the AI receives clean user/assistant turns.
+        if (!recent.length && role === "assistant") return;
+        if (recent.length && recent[recent.length - 1].role === role) {
+          recent[recent.length - 1].content = (
+            recent[recent.length - 1].content + "\n" + content
+          ).substring(0, 700);
+        } else {
+          recent.push({ role: role, content: content });
+        }
+      });
       const older = earlier.slice(0, -4).slice(-6).map(function (item) {
         const label = item.sender === "user" ? "Student asked" : "UniGuide answered";
         return label + ": " + String(item.text || "").replace(/\s+/g, " ").substring(0, 90);
