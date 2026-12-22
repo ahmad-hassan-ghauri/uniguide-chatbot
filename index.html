@@ -115,27 +115,79 @@
       .chat-header { align-items: flex-start; flex-direction: column; }
       .header-actions { justify-content: flex-start; }
     }
+
+    /* UniGuide v5 appearance + profile-first flow */
+    body {
+      padding: 18px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56,189,248,.28), transparent 30rem),
+        radial-gradient(circle at 88% 8%, rgba(99,102,241,.30), transparent 32rem),
+        linear-gradient(180deg, #0b1530 0, #14245c 285px, #eef4ff 286px, #f8fafc 100%);
+    }
+    .app { max-width: 1020px; }
+    .topbar {
+      color: #fff; padding: 22px 24px; margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,.16); border-radius: 26px;
+      background: linear-gradient(135deg, rgba(15,23,42,.88), rgba(49,46,129,.88));
+      box-shadow: 0 22px 55px rgba(2,6,23,.28);
+    }
+    .topbar p { color: #cbd5e1; }
+    .topbar .creator-line { color: #fde68a !important; font-weight: 800; margin-top: 6px; }
+    .logo { background: linear-gradient(135deg,#f59e0b,#f97316); box-shadow: 0 14px 32px rgba(249,115,22,.35); }
+    .hero-badge { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.20); color: #e0f2fe; box-shadow: none; }
+    .layout { display: block; }
+    .setup { position: static; max-width: 640px; margin: 8px auto 0; padding: 30px; border-radius: 28px; }
+    .setup h2 { font-size: 28px; letter-spacing: -.5px; }
+    .setup > p { font-size: 15px; }
+    select, input[type="text"] { padding: 15px 16px; border-radius: 15px; font-size: 16px; }
+    .start-btn { padding: 16px; border-radius: 16px; font-size: 17px; box-shadow: 0 14px 30px rgba(79,70,229,.25); }
+    .mini-features span { text-align: center; padding: 12px 8px; }
+    .chat-card { min-height: calc(100vh - 190px); border-radius: 28px; }
+    .chat-header { background: linear-gradient(180deg,#ffffff,#f8fafc); }
+    .messages { max-height: none; min-height: 390px; background: radial-gradient(circle at top right, rgba(99,102,241,.07), transparent 24rem), linear-gradient(180deg,#f8fafc,#fff); }
+    .message { border-radius: 21px; padding: 15px 17px; }
+    .bot { border-bottom-left-radius: 7px; }
+    .user { border-bottom-right-radius: 7px; box-shadow: 0 10px 24px rgba(79,70,229,.18); }
+    .chip { padding: 10px 14px; }
+    .chat-form input { border-radius: 16px; padding: 15px 16px; }
+    .send-btn { border-radius: 16px; padding: 0 26px; }
+    .profile-mode .chat-card { display: none; }
+    .chat-mode .setup { display: none; }
+    .chat-mode .chat-card { display: flex; }
+    footer { color: #64748b; }
+    @media (max-width: 860px) {
+      body { padding: 10px; background: linear-gradient(180deg,#0b1530 0,#14245c 235px,#eef4ff 236px,#f8fafc 100%); }
+      .topbar { padding: 18px; border-radius: 22px; }
+      .logo { width: 52px; height: 52px; font-size: 27px; border-radius: 16px; }
+      .topbar h1 { font-size: 29px; }
+      .setup { padding: 24px 20px; border-radius: 24px; }
+      .setup h2 { font-size: 25px; }
+      .chat-card { min-height: calc(100vh - 165px); border-radius: 24px; }
+      .messages { padding: 18px 14px; min-height: 340px; }
+      .quick-actions, .chat-form, .note { padding-left: 14px; padding-right: 14px; }
+      .send-btn { padding: 0 18px; }
+    }
   </style>
 </head>
 <body>
-  <main class="app">
+  <main class="app profile-mode" id="appShell">
     <header class="topbar">
       <div class="brand">
         <div class="logo" aria-hidden="true">🎓</div>
         <div>
           <h1>UniGuide</h1>
           <p>Smart degree-based guidance for university students</p>
-          <p style="color:#4f46e5;font-weight:750">Created by Ahmad Hassan Ghauri</p>
+          <p class="creator-line">Created by Ahmad Hassan Ghauri</p>
         </div>
       </div>
-      <div class="hero-badge">✨ Created by Ahmad Hassan Ghauri</div>
+      <div class="hero-badge">✨ Real AI • Context Memory</div>
       <button id="installBtn" class="icon-btn" style="display:none;background:linear-gradient(135deg,#4f46e5,#0284c7);color:#fff;border:0;padding:11px 16px">📱 Install UniGuide App</button>
     </header>
 
     <section class="layout">
-      <aside class="card setup">
-        <h2>Student Profile</h2>
-        <p>Select your degree and semester. UniGuide will adjust subjects, study plans, projects and career guidance according to your studies.</p>
+      <aside class="card setup" id="profileScreen">
+        <h2>Welcome to UniGuide</h2>
+        <p>Tell UniGuide your degree and semester first. Then your personal question page will open with guidance adjusted to your studies.</p>
         <p style="padding:12px;border:1px solid #bfdbfe;border-radius:13px;background:#eff6ff;color:#1e3a8a;line-height:1.55;font-size:14px"><strong>Privacy notice:</strong> Your name (if entered), degree, semester and questions may be recorded by UniGuide's creator to improve UniGuide and add useful study answers. For follow-up questions, your last few messages may be sent to real AI so it can understand the conversation. Please do not share passwords or sensitive personal information.</p>
 
         <label for="studentName">Your Name <span style="color:#94a3b8;font-weight:500">(optional)</span></label>
@@ -182,7 +234,7 @@
           <option>Semester 10</option>
         </select>
 
-        <button id="startBtn" class="start-btn" type="button">Start Chat</button>
+        <button id="startBtn" class="start-btn" type="button">Start UniGuide →</button>
         <div id="profileBox" class="profile hidden"></div>
 
         <div class="mini-features" aria-label="UniGuide features">
@@ -191,7 +243,7 @@
         </div>
       </aside>
 
-      <section class="card chat-card">
+      <section class="card chat-card" id="chatScreen">
         <div class="chat-header">
           <div>
             <h2>Chat with UniGuide</h2>
@@ -199,6 +251,7 @@
           </div>
           <div class="header-actions">
             <span class="status">● Ready</span>
+            <button id="changeProfileBtn" class="icon-btn" type="button">Change Profile</button>
             <button id="downloadBtn" class="icon-btn" type="button">Download Chat</button>
             <button id="clearBtn" class="icon-btn" type="button">Clear</button>
           </div>
@@ -209,7 +262,7 @@
 
 I was created by Ahmad Hassan Ghauri to help university students according to their degree and semester.
 
-Please select your degree and semester from the Student Profile section, then click Start Chat.</div>
+Please complete your profile first, then click Start UniGuide.</div>
         </div>
 
         <div class="quick-actions">
@@ -249,6 +302,8 @@ Please select your degree and semester from the Student Profile section, then cl
     const chips = document.querySelectorAll(".chip");
     const clearBtn = document.getElementById("clearBtn");
     const downloadBtn = document.getElementById("downloadBtn");
+    const appShell = document.getElementById("appShell");
+    const changeProfileBtn = document.getElementById("changeProfileBtn");
 
     // Paste Ahmad's deployed Google Apps Script Web App URL here.
     // It must end with /exec. Never paste the PawsAPI key in this file.
@@ -558,6 +613,18 @@ Please select your degree and semester from the Student Profile section, then cl
         : "Select your profile first...";
     }
 
+    function showProfileScreen() {
+      appShell.classList.remove("chat-mode");
+      appShell.classList.add("profile-mode");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showChatScreen() {
+      appShell.classList.remove("profile-mode");
+      appShell.classList.add("chat-mode");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function saveProfile() {
       try {
         localStorage.setItem("uniguideProfile", JSON.stringify({
@@ -572,20 +639,24 @@ Please select your degree and semester from the Student Profile section, then cl
     function restoreProfile() {
       try {
         const saved = JSON.parse(localStorage.getItem("uniguideProfile") || "null");
-        if (!saved) return;
+        if (!saved) return false;
         studentNameInput.value = saved.name || "";
         degreeSelect.value = saved.degree || "";
         otherDegreeInput.value = saved.otherDegree || "";
         semesterSelect.value = saved.semester || "";
         otherDegreeWrap.classList.toggle("hidden", degreeSelect.value !== "Other");
-      } catch (error) {}
+        const degreeReady = degreeSelect.value && (degreeSelect.value !== "Other" || otherDegreeInput.value.trim());
+        return Boolean(degreeReady && semesterSelect.value);
+      } catch (error) {
+        return false;
+      }
     }
 
     degreeSelect.addEventListener("change", function () {
       otherDegreeWrap.classList.toggle("hidden", degreeSelect.value !== "Other");
     });
 
-    startBtn.addEventListener("click", function () {
+    function startChat() {
       studentName = studentNameInput.value.trim();
       studentDegree = degreeSelect.value === "Other" ? otherDegreeInput.value.trim() : degreeSelect.value;
       studentSemester = semesterSelect.value;
@@ -611,6 +682,7 @@ Please select your degree and semester from the Student Profile section, then cl
       chatHistory = [];
       setChatEnabled(true);
       saveProfile();
+      showChatScreen();
 
       addMessage(
         "Assalam-o-Alaikum" + greetingName() + "! You are studying " + studentDegree + " in " + studentSemester + ".\n\n" +
@@ -621,7 +693,10 @@ Please select your degree and semester from the Student Profile section, then cl
         false
       );
       messageInput.focus();
-    });
+    }
+
+    startBtn.addEventListener("click", startChat);
+    changeProfileBtn.addEventListener("click", showProfileScreen);
 
     function subjectsReply() {
       const profile = getProfile();
@@ -1288,7 +1363,11 @@ Please select your degree and semester from the Student Profile section, then cl
       URL.revokeObjectURL(link.href);
     });
 
-    restoreProfile();
+    if (restoreProfile()) {
+      startChat();
+    } else {
+      showProfileScreen();
+    }
   </script>
 
   <script>
