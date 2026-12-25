@@ -948,6 +948,15 @@ Please complete your profile first, then click Start UniGuide.</div>
     function getRecordedFedReply(userText) {
       const text = userText.toLowerCase().trim().replace(/\s+/g, " ");
 
+      if (/fawad sarwar|hyderabad kingsmen/.test(text)) {
+        return "**Fawad Sarwar** Hyderabad, Sindh se taluq rakhne walay Pakistani businessman hain aur **Hyderabad Kingsmen** ke owner hain.\n\n" +
+          "• Woh Latifabad, Hyderabad mein bare hue aur bachpan mein galiyon mein cricket khelte thay.\n" +
+          "• 2001 mein America gaye, computer science parhi aur Texas mein healthcare se karobar shuru kiya.\n" +
+          "• Unki company **FKS Group** hai; America mein unki **Chicago Kingsmen** team bhi hai.\n" +
+          "• January 2026 mein unhon ne PSL ki nayi team ke liye **PKR 175 crore saalana** ki boli lagayi aur apne sheher Hyderabad ko choose karke team ka naam **Hyderabad Kingsmen** rakha.\n" +
+          "• Team pehle season mein final tak gayi aur Australia ke captain **Mitchell Marsh** ki signing ki wajah se khabron mein hai.";
+      }
+
       if (/(bp|blood pressure).*(low|kam|gir)|low bp|sister ka bp/.test(text) && /(emergency|ambulance|sister|behosh|saans|seene|chest|cold|thandi|sardi|abhi|foran)/.test(text)) {
         return "Ye emergency ho sakti hai. Pakistan mein foran 1122 par call karein aur exact location aur symptoms bataein. Agar ambulance aa rahi hai to un se rabte mein rahein.\n\n" +
           "• Mareez ko leta dein aur tangen thodi oonchi kar dein, lekin agar saans lene mein mushkil ya seene mein dard ho to aadha bithaa dein.\n" +
