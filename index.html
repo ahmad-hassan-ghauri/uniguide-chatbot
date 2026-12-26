@@ -948,6 +948,10 @@ Please complete your profile first, then click Start UniGuide.</div>
     function getRecordedFedReply(userText) {
       const text = userText.toLowerCase().trim().replace(/\s+/g, " ");
 
+      if (/poorjan jinnah|poonja jinnah|jinnahbhai poonja|jinnah bhai poonja/.test(text)) {
+        return "**Jinnahbhai Poonja** Quaid-e-Azam Muhammad Ali Jinnah ke walid thay.\n\n" +
+          "Wo Gujarat se Karachi aaye thay aur ek kamyab tajir (merchant) thay. Un ka khandan khushhal tha, is liye Quaid-e-Azam ek achay aur parhay-likhay mahol mein baray hue.";
+      }
       if (/fawad sarwar|hyderabad kingsmen/.test(text)) {
         return "**Fawad Sarwar** Hyderabad, Sindh se taluq rakhne walay Pakistani businessman hain aur **Hyderabad Kingsmen** ke owner hain.\n\n" +
           "• Woh Latifabad, Hyderabad mein bare hue aur bachpan mein galiyon mein cricket khelte thay.\n" +
@@ -1130,7 +1134,7 @@ Please complete your profile first, then click Start UniGuide.</div>
       if (/(kya hal hai|kya haal hai|how are you|how are you doing)/.test(text)) {
         return "Main theek hoon, shukria" + greetingName() + ". Aap sunayein, parhai kaisi ja rahi hai? Koi subject, assignment ya programming sawal ho to bhej dein.";
       }
-      if (/^(hy|hi|hello|hey|salam|assalam)/.test(text) && text.length < 35) {
+      if (/^(hy|hi|hello|hey|salam|assalam)\b/.test(text) && text.length < 35) {
         return "Wa-Alaikum-Assalam" + greetingName() + "! Main UniGuide hoon. Aap apni " + studentDegree + " ki parhai ke baare mein kya poochna chahte hain?";
       }
       if ((/(khana|khaana).*(kya|cheye|chahiye)|what should i eat|mujhe.*khana/.test(text)) && !/(diet plan|weight|diabetes|allergy|protein|calories)/.test(text)) {
@@ -1154,6 +1158,8 @@ Please complete your profile first, then click Start UniGuide.</div>
     // Returns a fed reply only when UniGuide already has a specific ready
     // answer. Returning null sends a genuinely new question to real AI.
     function getFedReply(userText) {
+      const _t = userText.toLowerCase().trim();
+      if (/^(his|her|their|its|iska|iski|uske|uski|unke|unki)\b/.test(_t)) return null;
       const recordedReply = getRecordedFedReply(userText);
       if (recordedReply) return recordedReply;
       const text = userText.toLowerCase().trim();
